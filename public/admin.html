@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航站管理后台</title>
+
+    <!-- Element Plus CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+    <!-- Sortable.js -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f2f5;
+        }
+
+        #app {
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 200px;
+            background: #001529;
+            color: white;
+        }
+
+        .admin-logo {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-header {
+            height: 64px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 1px 4px rgba(0,21,41,.08);
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #1f2937;
+        }
+
+        .el-menu {
+            border-right: none !important;
+        }
+
+        /* 拖拽排序样式 */
+        .sortable-ghost {
+            opacity: 0.4;
+            background: #f0f9ff !important;
+        }
+
+        .el-table tbody tr {
+            cursor: move;
+        }
+
+        .el-table tbody tr:hover {
+            background-color: #f5f7fa;
+        }
+
+        /* 静态项目上传区域样式 */
+        .upload-area {
+            border: 2px dashed #d9d9d9;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .upload-area:hover {
+            border-color: #409eff;
+            background: #f0f9ff;
+        }
+
+        .upload-area-dragover {
+            border-color: #67c23a;
+            background: #f0f9ff;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 检查权限 -->
+        <div v-if="!isAdmin && !loading" style="display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column;">
+            <el-icon :size="64" color="#f56c6c"><circle-close /></el-icon>
+            <h2 style="margin: 20px 0;">无权访问</h2>
+            <p style="color: #909399; margin-bottom: 20px;">您没有管理员权限，请先登录管理员账户</p>
+            <el-button type="primary" @click="goToLogin">前往登录</el-button>
+        </div>
+
+        <!-- 管理后台 -->
+        <div v-else-if="isAdmin" class="admin-container">
+            <!-- 侧边栏 -->
+            <div class="admin-sidebar">
+                <div class="admin-logo">🧭 管理后台</div>
+                <el-menu
+                    :default-active="currentMenu"
+                    background-color="#001529"
+                    text-color="#fff"
+                    active-text-color="#1890ff"
+                    @select="handleMenuSelect">
+                    <el-menu-item index="dashboard">
+                        <span style="font-size: 18px; margin-right: 8px;">📊</span>
+                        <span>数据统计</span>
+                    </el-menu-item>
+                    <el-menu-item index="links">
+                        <span style="font-size: 18px; margin-right: 8px;">🔗</span>
+                        <span>链接管理</span>
+                    </el-menu-item>
+                    <el-menu-item index="users">
+                        <span style="font-size: 18px; margin-right: 8px;">👥</span>
+                        <span>用户管理</span>
+                    </el-menu-item>
+                    <el-menu-item index="backups">
+                        <span style="font-size: 18px; margin-right: 8px;">💾</span>
+                        <span>备份管理</span>
+                    </el-menu-item>
+                    <el-menu-item index="categories">
+                        <span style="font-size: 18px; margin-right: 8px;">📂</span>
+                        <span>分类管理</span>
+                    </el-menu-item>
+                    <el-menu-item index="search-engines">
+                        <span style="font-size: 18px; margin-right: 8px;">🔍</span>
+                        <span>搜索引擎</span>
+                    </el-menu-item>
+                    <el-menu-item index="hot-news">
+                        <span style="font-size: 18px; margin-right: 8px;">🔥</span>
+                        <span>热点配置</span>
+                    </el-menu-item>
+                    <el-menu-item index="static-projects">
+                        <span style="font-size: 18px; margin-right: 8px;">🌐</span>
+                        <span>静态项目</span>
+                    </el-menu-item>
+                </el-menu>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="admin-main">
+                <!-- 头部 -->
+                <div class="admin-header">
+                    <div>
+                        <span style="font-weight: 600;">当前用户：</span>
+                        <el-tag type="success">{{ username }}</el-tag>
+                    </div>
+                    <div>
+                        <el-button @click="goToHomePage">查看导航</el-button>
+                        <el-button type="danger" @click="handleLogout">退出登录</el-button>
+                    </div>
+                </div>
+
+                <!-- 内容区 -->
+                <div class="admin-content">
+                    <!-- 数据统计页 -->
+                    <div v-if="currentMenu === 'dashboard'">
+                        <h2 class="page-title">📊 数据统计</h2>
+
+                        <el-row :gutter="20" style="margin-bottom: 24px;">
+                            <el-col :span="6">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <h3>{{ stats.totalLinks }}</h3>
+                                    <p>导航链接总数</p>
+                                </div>
+                            </el-col>
+                            <el-col :span="6">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <h3>{{ stats.totalUsers }}</h3>
+                                    <p>用户总数</p>
+                                </div>
+                            </el-col>
+                            <el-col :span="6">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <h3>{{ stats.totalBackups }}</h3>
+                                    <p>备份数量</p>
+                                </div>
+                            </el-col>
+                            <el-col :span="6">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                    <h3>{{ stats.categoryStats.length }}</h3>
+                                    <p>分类总数</p>
+                                </div>
+                            </el-col>
+                        </el-row>
+
+                        <el-card>
+                            <template #header>
+                                <span style="font-weight: 600;">分类统计</span>
+                            </template>
+                            <el-table :data="stats.categoryStats" stripe empty-text="暂无分类数据">
+                                <el-table-column prop="name" label="分类名称" min-width="200" />
+                                <el-table-column prop="count" label="链接数量" width="150" align="center" />
+                            </el-table>
+                        </el-card>
+                    </div>
+
+                    <!-- 链接管理页 -->
+                    <div v-if="currentMenu === 'links'">
+                        <h2 class="page-title">🔗 链接管理</h2>
+
+                        <el-card style="margin-bottom: 16px;">
+                            <el-row :gutter="16">
+                                <el-col :span="8">
+                                    <el-input v-model="searchKeyword" placeholder="搜索链接" clearable>
+                                        <template #prefix><el-icon><search /></el-icon></template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="16" style="text-align: right;">
+                                    <el-button type="primary" @click="showAddLinkDialog">
+                                        <el-icon><plus /></el-icon> 添加链接
+                                    </el-button>
+                                    <el-button type="danger" :disabled="selectedLinks.length === 0" @click="batchDeleteLinks">
+                                        <el-icon><delete /></el-icon> 批量删除
+                                    </el-button>
+                                    <el-button type="warning" @click="showImportDialog">
+                                        <el-icon><upload /></el-icon> 导入
+                                    </el-button>
+                                    <el-button @click="exportLinks">
+                                        <el-icon><download /></el-icon> 导出
+                                    </el-button>
+                                    <el-button type="info" @click="deduplicateLinks">
+                                        <el-icon><operation /></el-icon> 去重
+                                    </el-button>
+                                </el-col>
+                            </el-row>
+                        </el-card>
+
+                        <el-card>
+                            <el-table :data="filteredLinks" stripe @selection-change="handleSelectionChange">
+                                <el-table-column type="selection" width="55"></el-table-column>
+                                <el-table-column label="图标" width="80" align="center">
+                                    <template #default="scope">
+                                        <span v-if="isEmoji(scope.row.icon)" style="font-size: 24px;">{{ scope.row.icon }}</span>
+                                        <img v-else :src="scope.row.icon" style="width: 32px; height: 32px; object-fit: contain;" onerror="this.style.display='none'" />
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="name" label="名称" width="180" show-overflow-tooltip></el-table-column>
+                                <el-table-column prop="url" label="链接" width="250" show-overflow-tooltip></el-table-column>
+                                <el-table-column prop="primaryCategory" label="一级分类" width="120" show-overflow-tooltip></el-table-column>
+                                <el-table-column prop="secondaryCategory" label="二级分类" width="120" show-overflow-tooltip></el-table-column>
+                                <el-table-column label="操作" width="160" align="center">
+                                    <template #default="scope">
+                                        <el-button size="small" @click="editLink(scope.row)">编辑</el-button>
+                                        <el-button size="small" type="danger" @click="deleteLink(scope.row)">删除</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </el-card>
+                    </div>
+
+                    <!-- 用户管理页 -->
+                    <div v-if="currentMenu === 'users'">
+                        <h2 class="page-title">👥 用户管理</h2>
+
+                        <el-card style="margin-bottom: 16px;">
+                            <el-button type="primary" @click="showAddUserDialog">
+                                <el-icon><user-filled /></el-icon> 添加用户
+                            </el-button>
+                        </el-card>
+
+                        <el-card>
+                            <el-table :data="users" stripe border>
+                                <el-table-column prop="username" label="用户名" width="300" show-overflow-tooltip></el-table-column>
+                                <el-table-column label="角色" width="150" align="center">
+                                    <template #default="scope">
+                                        <el-tag :type="scope.row.role === 'admin' ? 'danger' : 'info'">
+                                            {{ scope.row.role === 'admin' ? '管理员' : '普通用户' }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="220" align="center">
+                                    <template #default="scope">
+                                        <el-button size="small" @click="changePassword(scope.row)">修改密码</el-button>
+                                        <el-button
+                                            size="small"
+                                            type="danger"
+                                            :disabled="scope.row.username === 'admin'"
+                                            @click="deleteUser(scope.row)">
+                                            删除
+                                        </el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </el-card>
+                    </div>
+
+                    <!-- 备份管理页 -->
+                    <div v-if="currentMenu === 'backups'">
+                        <h2 class="page-title">💾 备份管理</h2>
+
+                        <el-card style="margin-bottom: 16px;">
+                            <el-button type="primary" @click="createBackup">
+                                <el-icon><folder-add /></el-icon> 立即备份
+                            </el-button>
+                            <el-button type="danger" @click="clearAllBackups">
+                                <el-icon><delete /></el-icon> 清空所有备份
+                            </el-button>
+                        </el-card>
+
+                        <el-card>
+                            <el-empty v-if="backups.length === 0" description="暂无备份"></el-empty>
+                            <el-table v-else :data="backups" stripe border>
+                                <el-table-column prop="name" label="备份名称" width="350" show-overflow-tooltip></el-table-column>
+                                <el-table-column label="备份时间" width="200" align="center">
+                                    <template #default="scope">
+                                        {{ formatDate(scope.row.date) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="大小" width="120" align="center">
+                                    <template #default="scope">
+                                        {{ formatSize(scope.row.size) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="200" align="center">
+                                    <template #default="scope">
+                                        <el-button size="small" type="success" @click="restoreBackup(scope.row)">恢复</el-button>
+                                        <el-button size="small" @click="downloadBackup(scope.row)">下载</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </el-card>
+                    </div>
+
+                    <!-- 搜索引擎管理页 -->
+                    <div v-if="currentMenu === 'search-engines'">
+                        <h2 class="page-title">🔍 搜索引擎管理</h2>
+
+                        <el-card style="margin-bottom: 16px;">
+                            <el-button type="primary" @click="showAddEngineDialog">
+                                <el-icon><plus /></el-icon> 添加搜索引擎
+                            </el-button>
+                            <el-button type="success" @click="saveEngines">
+                                <el-icon><check /></el-icon> 保存配置
+                            </el-button>
+                        </el-card>
+
+                        <el-card>
+                            <el-table :data="searchEnginesList" stripe border>
+                                <el-table-column label="图标" width="80" align="center">
+                                    <template #default="scope">
+                                        <span style="font-size: 24px;">{{ scope.row.icon }}</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="key" label="标识" width="120"></el-table-column>
+                                <el-table-column label="名称" width="150">
+                                    <template #default="scope">
+                                        <el-input v-model="scope.row.name" size="small" placeholder="搜索引擎名称"></el-input>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="搜索URL" show-overflow-tooltip>
+                                    <template #default="scope">
+                                        <el-input v-model="scope.row.url" size="small"></el-input>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="占位符" width="180">
+                                    <template #default="scope">
+                                        <el-input v-model="scope.row.placeholder" size="small"></el-input>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="状态" width="80" align="center">
+                                    <template #default="scope">
+                                        <el-switch v-model="scope.row.enabled"></el-switch>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="100" align="center">
+                                    <template #default="scope">
+                                        <el-button size="small" type="danger" @click="deleteEngine(scope.row.key)">删除</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </el-card>
+                    </div>
+
+                    <!-- 热点配置管理页 -->
+                    <div v-if="currentMenu === 'hot-news'">
+                        <h2 class="page-title">🔥 热点配置管理</h2>
+
+                        <el-card style="margin-bottom: 16px;">
+                            <el-button type="primary" @click="showAddPlatformDialog">
+                                <el-icon><plus /></el-icon> 添加平台
+                            </el-button>
+                            <el-button type="success" @click="saveHotNewsConfig">
+                                <el-icon><check /></el-icon> 保存配置
+                            </el-button>
+                        </el-card>
+
+                        <el-card>
+                            <el-table :data="hotNewsConfig.platforms" stripe border>
+                                <el-table-column label="图标" width="80" align="center">
+                                    <template #default="scope">
+                                        <span style="font-size: 24px;">{{ scope.row.icon }}</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="标识" width="120">
+                                    <template #default="scope">
+                                        <el-input v-model="scope.row.key" size="small"></el-input>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="名称" width="150">
+                                    <template #default="scope">
+                                        <el-input v-model="scope.row.name" size="small"></el-input>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="API地址" min-width="300">
+                                    <template #default="scope">
+                                        <el-input v-model="scope.row.apiUrl" size="small" placeholder="https://api.example.com/hot-news"></el-input>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="颜色" width="150">
+                                    <template #default="scope">
+                                        <el-color-picker v-model="scope.row.color" size="small"></el-color-picker>
+                                        <span style="margin-left: 8px;">{{ scope.row.color }}</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="状态" width="100" align="center">
+                                    <template #default="scope">
+                                        <el-switch v-model="scope.row.enabled"></el-switch>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="120" align="center">
+                                    <template #default="scope">
+                                        <el-button size="small" type="danger" @click="deletePlatform(scope.$index)">删除</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </el-card>
+                    </div>
+
+                    <!-- 静态项目管理页 -->
+                    <div v-if="currentMenu === 'static-projects'">
+                        <h2 class="page-title">🌐 静态项目管理</h2>
+
+                        <el-alert
+                            type="info"
+                            :closable="false"
+                            style="margin-bottom: 16px;">
+                            <template #default>
+                                <strong>功能说明：</strong>上传ZIP格式的静态网站项目，系统将自动解压并提供访问链接。访问地址格式：http://域名/projects/项目名称/
+                            </template>
+                        </el-alert>
+
+                        <!-- 上传区域 -->
+                        <el-card style="margin-bottom: 16px;">
+                            <template #header>
+                                <span style="font-weight: 600;">上传新项目</span>
+                            </template>
+
+                            <div
+                                class="upload-area"
+                                :class="{ 'upload-area-dragover': uploadDragover }"
+                                @drop.prevent="handleFileDrop"
+                                @dragover.prevent="uploadDragover = true"
+                                @dragleave.prevent="uploadDragover = false"
+                                @click="$refs.fileInput.click()">
+                                <input
+                                    ref="fileInput"
+                                    type="file"
+                                    accept=".zip"
+                                    style="display: none;"
+                                    @change="handleFileSelect">
+                                <div style="text-align: center;">
+                                    <el-icon style="font-size: 48px; color: #909399; margin-bottom: 16px;"><upload-filled /></el-icon>
+                                    <p style="font-size: 16px; color: #606266; margin-bottom: 8px;">
+                                        点击或拖拽 ZIP 文件到这里上传
+                                    </p>
+                                    <p style="font-size: 14px; color: #909399;">
+                                        仅支持 ZIP 格式，最大 50MB
+                                    </p>
+                                    <el-input
+                                        v-model="newProjectName"
+                                        placeholder="项目名称（可选，默认使用文件名）"
+                                        style="width: 300px; margin-top: 16px;"
+                                        @click.stop></el-input>
+                                </div>
+                            </div>
+
+                            <el-progress
+                                v-if="uploadProgress > 0 && uploadProgress < 100"
+                                :percentage="uploadProgress"
+                                style="margin-top: 16px;"></el-progress>
+                        </el-card>
+
+                        <!-- 项目列表 -->
+                        <el-card>
+                            <template #header>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 600;">项目列表（共 {{ staticProjects.length }} 个）</span>
+                                    <el-button @click="loadStaticProjects" :icon="Refresh">刷新</el-button>
+                                </div>
+                            </template>
+
+                            <el-empty v-if="staticProjects.length === 0" description="暂无项目，快来上传第一个吧！"></el-empty>
+
+                            <div v-else style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+                                <el-card v-for="project in staticProjects" :key="project.name" shadow="hover" style="border: 1px solid #e4e7ed;">
+                                    <template #header>
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="font-weight: 600; font-size: 16px;">{{ project.name }}</span>
+                                            <el-tag v-if="project.hasIndex" type="success" size="small">有首页</el-tag>
+                                            <el-tag v-else type="info" size="small">无首页</el-tag>
+                                        </div>
+                                    </template>
+
+                                    <div style="margin-bottom: 12px;">
+                                        <p style="font-size: 14px; color: #606266; margin-bottom: 4px;">
+                                            <strong>文件数：</strong>{{ project.fileCount }}
+                                        </p>
+                                        <p style="font-size: 14px; color: #606266; margin-bottom: 4px;">
+                                            <strong>大小：</strong>{{ project.size }}
+                                        </p>
+                                        <p style="font-size: 14px; color: #606266; margin-bottom: 4px;">
+                                            <strong>创建：</strong>{{ formatDate(project.createdAt) }}
+                                        </p>
+                                        <p style="font-size: 14px; color: #606266;">
+                                            <strong>访问：</strong>
+                                            <el-link :href="project.url" target="_blank" type="primary">{{ project.url }}</el-link>
+                                        </p>
+                                    </div>
+
+                                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                        <el-button size="small" type="primary" @click="openProject(project)">
+                                            <el-icon><view /></el-icon> 访问
+                                        </el-button>
+                                        <el-button size="small" @click="copyProjectUrl(project)">
+                                            <el-icon><document-copy /></el-icon> 复制链接
+                                        </el-button>
+                                        <el-button size="small" type="warning" @click="showProjectMetaDialog(project)">
+                                            <el-icon><setting /></el-icon> 编辑信息
+                                        </el-button>
+                                        <el-button size="small" @click="showRenameDialog(project)">
+                                            <el-icon><edit /></el-icon> 重命名
+                                        </el-button>
+                                        <el-button size="small" type="danger" @click="deleteProject(project)">
+                                            <el-icon><delete /></el-icon> 删除
+                                        </el-button>
+                                    </div>
+                                </el-card>
+                            </div>
+                        </el-card>
+                    </div>
+
+                    <!-- 分类管理页 -->
+                    <div v-if="currentMenu === 'categories'">
+                        <h2 class="page-title">📂 分类管理</h2>
+
+                        <el-alert
+                            type="info"
+                            :closable="false"
+                            style="margin-bottom: 16px;">
+                            <template #default>
+                                <strong>提示：</strong>拖拽表格行可调整排序，排序将影响前端展示顺序。分类来自链接数据，新增分类请在"链接管理"中添加链接时创建。
+                            </template>
+                        </el-alert>
+
+                        <el-card style="margin-bottom: 16px;">
+                            <el-button type="success" @click="saveCategoryOrder">
+                                <el-icon><check /></el-icon> 保存排序
+                            </el-button>
+                            <el-button @click="loadCategories">
+                                <el-icon><refresh /></el-icon> 刷新数据
+                            </el-button>
+                        </el-card>
+
+                        <!-- 一级分类卡片 -->
+                        <el-card style="margin-bottom: 16px;">
+                            <template #header>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 600;">一级分类（共 {{ categoryData.primary.length }} 个）</span>
+                                </div>
+                            </template>
+
+                            <el-empty v-if="categoryData.primary.length === 0" description="暂无分类数据，请先在链接管理中添加链接"></el-empty>
+
+                            <el-table
+                                v-else
+                                :data="categoryData.primary"
+                                stripe
+                                border
+                                row-key="name">
+                                <el-table-column label="排序" width="60" align="center">
+                                    <template #default="scope">
+                                        {{ scope.$index + 1 }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="拖动" width="80" align="center">
+                                    <template #default>
+                                        <span style="cursor: move; font-size: 18px;">☰</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="name" label="分类名称" show-overflow-tooltip></el-table-column>
+                                <el-table-column label="链接数量" width="120" align="center">
+                                    <template #default="scope">
+                                        <el-tag>{{ scope.row.count || 0 }}</el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="180" align="center">
+                                    <template #default="scope">
+                                        <el-button
+                                            size="small"
+                                            @click="renameCategory(scope.row.name, 'primary')">
+                                            重命名
+                                        </el-button>
+                                        <el-button
+                                            size="small"
+                                            type="danger"
+                                            @click="deleteCategory(scope.row.name, 'primary')">
+                                            删除
+                                        </el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </el-card>
+
+                        <!-- 二级分类卡片 -->
+                        <el-card>
+                            <template #header>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-weight: 600;">二级分类</span>
+                                    <el-tag type="info" size="small">展开一级分类查看其下的二级分类</el-tag>
+                                </div>
+                            </template>
+
+                            <el-empty v-if="categoryData.primary.length === 0" description="暂无一级分类，请先添加链接"></el-empty>
+
+                            <el-collapse v-else v-model="activePrimaryCategories" accordion @change="handleCollapseChange">
+                                <el-collapse-item
+                                    v-for="(primary, index) in categoryData.primary"
+                                    :key="primary.name"
+                                    :name="primary.name"
+                                    :data-index="index">
+                                    <template #title>
+                                        <span style="font-weight: 500;">{{ primary.name }}</span>
+                                        <el-tag style="margin-left: 12px;" size="small">
+                                            {{ categoryData.secondary[primary.name]?.length || 0 }} 个二级分类
+                                        </el-tag>
+                                    </template>
+
+                                    <el-empty v-if="!getSecondaryList(primary.name) || getSecondaryList(primary.name).length === 0"
+                                        description="该分类下暂无二级分类"
+                                        :image-size="80">
+                                    </el-empty>
+
+                                    <el-table
+                                        v-else
+                                        :data="getSecondaryList(primary.name)"
+                                        stripe
+                                        border
+                                        row-key="name"
+                                        style="width: 100%;">
+                                        <el-table-column label="排序" width="80" align="center">
+                                            <template #default="scope">
+                                                {{ scope.$index + 1 }}
+                                            </template>
+                                        </el-table-column>
+                                        <el-table-column label="拖动" width="100" align="center">
+                                            <template #default>
+                                                <span style="cursor: move; font-size: 18px;">☰</span>
+                                            </template>
+                                        </el-table-column>
+                                        <el-table-column prop="name" label="分类名称" min-width="200" show-overflow-tooltip></el-table-column>
+                                        <el-table-column label="链接数量" width="150" align="center">
+                                            <template #default="scope">
+                                                <el-tag>{{ scope.row.count || 0 }}</el-tag>
+                                            </template>
+                                        </el-table-column>
+                                        <el-table-column label="操作" width="200" align="center">
+                                            <template #default="scope">
+                                                <el-button
+                                                    size="small"
+                                                    @click="renameCategory(scope.row.name, 'secondary', primary.name)">
+                                                    重命名
+                                                </el-button>
+                                                <el-button
+                                                    size="small"
+                                                    type="danger"
+                                                    @click="deleteCategory(scope.row.name, 'secondary', primary.name)">
+                                                    删除
+                                                </el-button>
+                                            </template>
+                                        </el-table-column>
+                                    </el-table>
+                                </el-collapse-item>
+                            </el-collapse>
+                        </el-card>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加/编辑链接对话框 -->
+        <el-dialog
+            v-model="linkDialogVisible"
+            :title="editingLink ? '编辑链接' : '添加链接'"
+            width="500px">
+            <el-form :model="linkForm" label-width="100px">
+                <el-form-item label="网站名称">
+                    <el-input v-model="linkForm.name" />
+                </el-form-item>
+                <el-form-item label="网址">
+                    <el-input v-model="linkForm.url" />
+                </el-form-item>
+                <el-form-item label="描述">
+                    <el-input v-model="linkForm.desc" type="textarea" />
+                </el-form-item>
+                <el-form-item label="图标">
+                    <el-input v-model="linkForm.icon" placeholder="输入emoji或留空">
+                        <template #append>
+                            <el-button @click="autoGetIcon" :loading="iconLoading">
+                                <el-icon v-if="!iconLoading"><refresh /></el-icon>
+                                自动获取
+                            </el-button>
+                        </template>
+                    </el-input>
+                    <div v-if="linkForm.icon" style="margin-top: 8px; display: flex; align-items: center;">
+                        <span style="margin-right: 8px;">预览：</span>
+                        <span v-if="isEmoji(linkForm.icon)" style="font-size: 32px;">{{ linkForm.icon }}</span>
+                        <img v-else :src="linkForm.icon" style="width: 32px; height: 32px;" @error="onIconError" />
+                    </div>
+                </el-form-item>
+                <el-form-item label="一级分类">
+                    <el-select v-model="linkForm.primaryCategory" filterable allow-create placeholder="请选择或输入一级分类" style="width: 100%;">
+                        <el-option v-for="cat in primaryCategories" :key="cat" :label="cat" :value="cat"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="二级分类">
+                    <el-select
+                        v-model="linkForm.secondaryCategory"
+                        filterable
+                        allow-create
+                        placeholder="请先选择一级分类"
+                        :disabled="!linkForm.primaryCategory"
+                        style="width: 100%;">
+                        <el-option v-for="cat in availableSecondaryCategories" :key="cat" :label="cat" :value="cat"></el-option>
+                    </el-select>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="linkDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="saveLinkForm">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 添加用户对话框 -->
+        <el-dialog v-model="userDialogVisible" title="添加用户" width="400px">
+            <el-form :model="userForm" label-width="80px">
+                <el-form-item label="用户名">
+                    <el-input v-model="userForm.username" />
+                </el-form-item>
+                <el-form-item label="密码">
+                    <el-input v-model="userForm.password" type="password" show-password />
+                </el-form-item>
+                <el-form-item label="角色">
+                    <el-select v-model="userForm.role" style="width: 100%;">
+                        <el-option label="普通用户" value="user" />
+                        <el-option label="管理员" value="admin" />
+                    </el-select>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="userDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="saveUserForm">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 导入对话框 -->
+        <el-dialog v-model="importDialogVisible" title="导入数据" width="500px">
+            <el-upload
+                drag
+                accept=".json"
+                :auto-upload="false"
+                :on-change="handleImportFile"
+                :limit="1">
+                <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+                <div class="el-upload__text">将JSON文件拖到此处，或<em>点击上传</em></div>
+            </el-upload>
+        </el-dialog>
+
+        <!-- 添加搜索引擎对话框 -->
+        <el-dialog v-model="engineDialogVisible" title="添加搜索引擎" width="500px">
+            <el-form :model="engineForm" label-width="100px">
+                <el-form-item label="标识">
+                    <el-input v-model="engineForm.key" placeholder="例如：google" />
+                </el-form-item>
+                <el-form-item label="名称">
+                    <el-input v-model="engineForm.name" placeholder="例如：谷歌搜索" />
+                </el-form-item>
+                <el-form-item label="搜索URL">
+                    <el-input v-model="engineForm.url" placeholder="例如：https://www.google.com/search?q=" />
+                </el-form-item>
+                <el-form-item label="占位符">
+                    <el-input v-model="engineForm.placeholder" placeholder="例如：在 Google 搜索" />
+                </el-form-item>
+                <el-form-item label="图标">
+                    <el-input v-model="engineForm.icon" placeholder="例如：🔍" />
+                </el-form-item>
+                <el-form-item label="状态">
+                    <el-switch v-model="engineForm.enabled" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="engineDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="addEngine">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 添加热点平台对话框 -->
+        <el-dialog v-model="platformDialogVisible" title="添加热点平台" width="500px">
+            <el-form :model="platformForm" label-width="100px">
+                <el-form-item label="标识">
+                    <el-input v-model="platformForm.key" placeholder="例如：weibo" />
+                </el-form-item>
+                <el-form-item label="名称">
+                    <el-input v-model="platformForm.name" placeholder="例如：微博热搜" />
+                </el-form-item>
+                <el-form-item label="API地址">
+                    <el-input v-model="platformForm.apiUrl" placeholder="例如：https://api.example.com/hot-news" />
+                </el-form-item>
+                <el-form-item label="图标">
+                    <el-input v-model="platformForm.icon" placeholder="例如：🔥" />
+                </el-form-item>
+                <el-form-item label="颜色">
+                    <el-color-picker v-model="platformForm.color" />
+                </el-form-item>
+                <el-form-item label="状态">
+                    <el-switch v-model="platformForm.enabled" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="platformDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="addPlatform">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 重命名项目对话框 -->
+        <el-dialog v-model="renameDialogVisible" title="重命名项目" width="400px">
+            <el-form label-width="80px">
+                <el-form-item label="新名称">
+                    <el-input v-model="newName" placeholder="请输入新的项目名称" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="renameDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="renameProject">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 编辑项目元数据对话框 -->
+        <el-dialog v-model="projectMetaDialogVisible" title="编辑项目信息" width="600px">
+            <el-alert type="info" :closable="false" style="margin-bottom: 16px;">
+                编辑项目在导航站中的展示信息（图标、名称、描述、分类等）
+            </el-alert>
+            <el-form :model="projectMetaForm" label-width="100px">
+                <el-form-item label="项目名称">
+                    <el-input v-model="projectMetaForm.projectName" disabled />
+                </el-form-item>
+                <el-form-item label="显示名称">
+                    <el-input v-model="projectMetaForm.displayName" placeholder="在导航站显示的名称" />
+                </el-form-item>
+                <el-form-item label="图标">
+                    <el-input v-model="projectMetaForm.icon" placeholder="emoji 或图片URL">
+                        <template #append>
+                            <el-button @click="showEmojiPicker">选择 Emoji</el-button>
+                        </template>
+                    </el-input>
+                    <div style="margin-top: 8px; font-size: 12px; color: #909399;">
+                        常用：📦 🌐 💻 📱 🎨 📊 📝 ✅ 🚀 ⚙️
+                    </div>
+                </el-form-item>
+                <el-form-item label="描述">
+                    <el-input
+                        v-model="projectMetaForm.description"
+                        type="textarea"
+                        :rows="2"
+                        placeholder="项目描述信息" />
+                </el-form-item>
+                <el-form-item label="一级分类">
+                    <el-input v-model="projectMetaForm.primaryCategory" placeholder="如：我的项目" />
+                </el-form-item>
+                <el-form-item label="二级分类">
+                    <el-input v-model="projectMetaForm.secondaryCategory" placeholder="如：静态页面" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="projectMetaDialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="saveProjectMeta">保存</el-button>
+            </template>
+        </el-dialog>
+    </div>
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Element Plus -->
+    <script src="https://unpkg.com/element-plus"></script>
+    <!-- Element Plus 图标 -->
+    <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+
+    <script>
+        const { createApp, ref, computed, onMounted, watch } = Vue;
+        const API_BASE = window.location.origin;
+
+        // API请求封装
+        async function request(url, options = {}) {
+            try {
+                const res = await fetch(API_BASE + url, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || '请求失败');
+                return data;
+            } catch (error) {
+                ElementPlus.ElMessage.error(error.message);
+                throw error;
+            }
+        }
+
+        const app = createApp({
+            setup() {
+                const loading = ref(true);
+                const isAdmin = ref(false);
+                const username = ref('');
+                const currentMenu = ref('dashboard');
+
+                // 数据统计
+                const stats = ref({
+                    totalLinks: 0,
+                    totalUsers: 0,
+                    totalBackups: 0,
+                    categoryStats: []
+                });
+
+                // 链接管理
+                const links = ref([]);
+                const selectedLinks = ref([]);
+                const searchKeyword = ref('');
+                const linkDialogVisible = ref(false);
+                const editingLink = ref(null);
+                const iconLoading = ref(false);
+                const linkForm = ref({
+                    name: '',
+                    url: '',
+                    desc: '',
+                    icon: '🌐',
+                    primaryCategory: '',
+                    secondaryCategory: ''
+                });
+
+                // 用户管理
+                const users = ref([]);
+                const userDialogVisible = ref(false);
+                const userForm = ref({
+                    username: '',
+                    password: '',
+                    role: 'user'
+                });
+
+                // 备份管理
+                const backups = ref([]);
+
+                // 分类管理
+                const categoryData = ref({
+                    primary: [],
+                    secondary: {}
+                });
+                const activePrimaryCategories = ref('');
+
+                // 搜索引擎管理
+                const searchEngines = ref({});
+                const searchEnginesList = ref([]);
+                const engineDialogVisible = ref(false);
+                const engineForm = ref({
+                    key: '',
+                    name: '',
+                    url: '',
+                    placeholder: '',
+                    icon: '🔍',
+                    enabled: true
+                });
+
+                // 热点配置管理
+                const hotNewsConfig = ref({
+                    platforms: []
+                });
+                const platformDialogVisible = ref(false);
+                const platformForm = ref({
+                    key: '',
+                    name: '',
+                    apiUrl: '',
+                    icon: '🔥',
+                    color: '#667eea',
+                    enabled: true
+                });
+
+                // 静态项目管理
+                const staticProjects = ref([]);
+                const newProjectName = ref('');
+                const uploadProgress = ref(0);
+                const uploadDragover = ref(false);
+                const renameDialogVisible = ref(false);
+                const renamingProject = ref(null);
+                const newName = ref('');
+
+                // 项目元数据编辑
+                const projectMetaDialogVisible = ref(false);
+                const projectMetaForm = ref({
+                    projectName: '',
+                    displayName: '',
+                    icon: '',
+                    description: '',
+                    primaryCategory: '',
+                    secondaryCategory: ''
+                });
+
+                // 导入
+                const importDialogVisible = ref(false);
+
+                // 过滤后的链接
+                const filteredLinks = computed(() => {
+                    if (!searchKeyword.value) return links.value;
+                    const keyword = searchKeyword.value.toLowerCase();
+                    return links.value.filter(link =>
+                        link.name.toLowerCase().includes(keyword) ||
+                        link.url.toLowerCase().includes(keyword) ||
+                        (link.desc && link.desc.toLowerCase().includes(keyword))
+                    );
+                });
+
+                // 获取所有一级分类
+                const primaryCategories = computed(() => {
+                    const categories = [...new Set(links.value.map(link => link.primaryCategory).filter(Boolean))];
+                    return categories.sort();
+                });
+
+                // 获取当前选中一级分类对应的二级分类
+                const availableSecondaryCategories = computed(() => {
+                    if (!linkForm.value.primaryCategory) {
+                        return [];
+                    }
+                    // 找出所有属于当前一级分类的链接的二级分类
+                    const categories = [...new Set(
+                        links.value
+                            .filter(link => link.primaryCategory === linkForm.value.primaryCategory)
+                            .map(link => link.secondaryCategory)
+                            .filter(Boolean)
+                    )];
+                    return categories.sort();
+                });
+
+                // 检查管理员权限
+                async function checkAdmin() {
+                    try {
+                        const result = await request('/api/check-auth');
+                        if (result.success && result.isLoggedIn) {
+                            username.value = result.username;
+                            // 尝试获取统计数据来验证管理员权限
+                            await loadStats();
+                            isAdmin.value = true;
+                        }
+                    } catch (error) {
+                        isAdmin.value = false;
+                    } finally {
+                        loading.value = false;
+                    }
+                }
+
+                // 加载统计数据
+                async function loadStats() {
+                    try {
+                        const result = await request('/api/admin/stats');
+                        if (result.success) {
+                            stats.value = result.data;
+                           
+                        }
+                    } catch (error) {
+                        console.error('加载统计数据失败:', error);
+                    }
+                }
+
+                // 加载链接
+                async function loadLinks() {
+                    const result = await request('/api/links');
+                    if (result.success) {
+                        links.value = result.data;
+                    }
+                }
+
+                // 加载用户
+                async function loadUsers() {
+                    const result = await request('/api/admin/users');
+                    if (result.success) {
+                        users.value = result.data;
+                    }
+                }
+
+                // 加载备份
+                async function loadBackups() {
+                    const result = await request('/api/backups');
+                    if (result.success) {
+                        backups.value = result.data;
+                    }
+                }
+
+                // 菜单切换
+                async function handleMenuSelect(index) {
+                    currentMenu.value = index;
+                    if (index === 'dashboard') await loadStats();
+                    else if (index === 'links') await loadLinks();
+                    else if (index === 'users') await loadUsers();
+                    else if (index === 'backups') await loadBackups();
+                    else if (index === 'categories') {
+                        await loadLinks();
+                        await loadCategories();
+                    }
+                    else if (index === 'search-engines') await loadSearchEngines();
+                    else if (index === 'hot-news') await loadHotNewsConfig();
+                    else if (index === 'static-projects') await loadStaticProjects();
+                }
+
+                // 链接管理方法
+                function showAddLinkDialog() {
+                    editingLink.value = null;
+                    linkForm.value = {
+                        name: '',
+                        url: '',
+                        desc: '',
+                        icon: '🌐',
+                        primaryCategory: '',
+                        secondaryCategory: ''
+                    };
+                    linkDialogVisible.value = true;
+                }
+
+                function editLink(link) {
+                    editingLink.value = link;
+                    linkForm.value = { ...link };
+                    linkDialogVisible.value = true;
+                }
+
+                async function saveLinkForm() {
+                    try {
+                        // 验证表单
+                        if (!linkForm.value.name || !linkForm.value.url) {
+                            ElementPlus.ElMessage.warning('请填写网站名称和网址');
+                            return;
+                        }
+
+                        let newLinks;
+                        if (editingLink.value) {
+                            // 编辑
+                            newLinks = links.value.map(l =>
+                                l.id === editingLink.value.id ? { ...l, ...linkForm.value } : l
+                            );
+                        } else {
+                            // 新增
+                            const newLink = {
+                                ...linkForm.value,
+                                id: Date.now()
+                            };
+                            newLinks = [...links.value, newLink];
+                        }
+
+                        const result = await request('/api/links', {
+                            method: 'POST',
+                            body: JSON.stringify({ links: newLinks })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success(editingLink.value ? '修改成功' : '添加成功');
+                            linkDialogVisible.value = false;
+                            // 重新加载链接列表
+                            links.value = newLinks;
+                        }
+                    } catch (error) {
+                        // 错误已在request中处理
+                    }
+                }
+
+                async function deleteLink(link) {
+                    try {
+                        await ElementPlus.ElMessageBox.confirm('确定要删除这个链接吗？', '提示', {
+                            type: 'warning'
+                        });
+
+                        const newLinks = links.value.filter(l => l.id !== link.id);
+                        const result = await request('/api/links', {
+                            method: 'POST',
+                            body: JSON.stringify({ links: newLinks })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('删除成功');
+                            links.value = newLinks; // 直接更新本地数据
+                        }
+                    } catch (error) {
+                        if (error.message !== 'cancel') {
+                            // 只有真正的错误才处理，取消操作不处理
+                        }
+                    }
+                }
+
+                function handleSelectionChange(selection) {
+                    selectedLinks.value = selection;
+                }
+
+                async function batchDeleteLinks() {
+                    try {
+                        await ElementPlus.ElMessageBox.confirm(`确定要删除选中的${selectedLinks.value.length}个链接吗？`, '提示', {
+                            type: 'warning'
+                        });
+
+                        const ids = selectedLinks.value.map(l => l.id);
+                        await request('/api/admin/links/batch-delete', {
+                            method: 'POST',
+                            body: JSON.stringify({ ids })
+                        });
+
+                        ElementPlus.ElMessage.success('删除成功');
+                        await loadLinks();
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                async function deduplicateLinks() {
+                    try {
+                        // 先确认
+                        await ElementPlus.ElMessageBox.confirm(
+                            '去重将根据URL删除重复的链接，保留第一个出现的链接。确定要继续吗？',
+                            '链接去重',
+                            { type: 'warning' }
+                        );
+
+                        // 使用Map来去重，key是URL，value是链接对象
+                        const uniqueMap = new Map();
+                        const originalCount = links.value.length;
+
+                        links.value.forEach(link => {
+                            if (!uniqueMap.has(link.url)) {
+                                uniqueMap.set(link.url, link);
+                            }
+                        });
+
+                        // 转换回数组
+                        const uniqueLinks = Array.from(uniqueMap.values());
+                        const duplicateCount = originalCount - uniqueLinks.length;
+
+                        if (duplicateCount === 0) {
+                            ElementPlus.ElMessage.info('没有发现重复的链接');
+                            return;
+                        }
+
+                        // 保存去重后的链接
+                        const result = await request('/api/admin/links/deduplicate', {
+                            method: 'POST',
+                            body: JSON.stringify({ links: uniqueLinks })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success(`去重成功！移除了 ${duplicateCount} 个重复链接`);
+                            await loadLinks();
+                        }
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                function showImportDialog() {
+                    importDialogVisible.value = true;
+                }
+
+                async function handleImportFile(file) {
+                    try {
+                        const reader = new FileReader();
+                        reader.onload = async (e) => {
+                            try {
+                                const content = e.target.result;
+                                let importedLinks = [];
+
+                                // 1. 尝试解析JSON格式
+                                try {
+                                    const data = JSON.parse(content);
+                                    if (Array.isArray(data)) {
+                                        importedLinks = data;
+                                    } else if (data.links && Array.isArray(data.links)) {
+                                        importedLinks = data.links;
+                                    } else if (data.bookmarks && Array.isArray(data.bookmarks)) {
+                                        // 兼容其他导航站格式
+                                        importedLinks = data.bookmarks.map(item => ({
+                                            name: item.name || item.title || '未命名',
+                                            url: item.url || item.link,
+                                            desc: item.desc || item.description || '',
+                                            icon: item.icon || '🌐',
+                                            primaryCategory: item.category || item.primaryCategory || '未分类',
+                                            secondaryCategory: item.subcategory || item.secondaryCategory || ''
+                                        }));
+                                    }
+                                } catch (jsonError) {
+                                    // 2. 如果不是JSON，尝试解析HTML书签格式
+                                    if (content.includes('<DT>') || content.includes('<A HREF')) {
+                                        importedLinks = parseBookmarkHTML(content);
+                                    } else {
+                                        throw new Error('不支持的文件格式');
+                                    }
+                                }
+
+                                if (importedLinks.length === 0) {
+                                    ElementPlus.ElMessage.warning('未找到有效的链接数据');
+                                    return;
+                                }
+
+                                // 3. 数据清洗和验证
+                                importedLinks = importedLinks.filter(link => link.url && link.name).map(link => ({
+                                    ...link,
+                                    id: link.id || Date.now() + Math.random(),
+                                    icon: link.icon || '🌐',
+                                    primaryCategory: link.primaryCategory || '未分类',
+                                    secondaryCategory: link.secondaryCategory || ''
+                                }));
+
+                                // 4. 去重（基于URL）
+                                const existingUrls = new Set(links.value.map(l => l.url.toLowerCase()));
+                                const newLinks = importedLinks.filter(link => !existingUrls.has(link.url.toLowerCase()));
+                                const duplicateCount = importedLinks.length - newLinks.length;
+
+                                if (newLinks.length === 0) {
+                                    ElementPlus.ElMessage.warning('所有链接都已存在，未导入新数据');
+                                    return;
+                                }
+
+                                // 5. 合并并保存
+                                const mergedLinks = [...links.value, ...newLinks];
+                                await request('/api/links', {
+                                    method: 'POST',
+                                    body: JSON.stringify({ links: mergedLinks })
+                                });
+
+                                const message = duplicateCount > 0
+                                    ? `导入成功！新增 ${newLinks.length} 条，跳过重复 ${duplicateCount} 条`
+                                    : `导入成功！新增 ${newLinks.length} 条链接`;
+
+                                ElementPlus.ElMessage.success(message);
+                                importDialogVisible.value = false;
+                                await loadLinks();
+                            } catch (error) {
+                                ElementPlus.ElMessage.error('导入失败：' + error.message);
+                            }
+                        };
+                        reader.readAsText(file.raw);
+                    } catch (error) {
+                        ElementPlus.ElMessage.error('读取文件失败');
+                    }
+                }
+
+                // 解析HTML书签格式
+                function parseBookmarkHTML(html) {
+                    const links = [];
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const anchors = doc.querySelectorAll('a');
+
+                    anchors.forEach(a => {
+                        const url = a.getAttribute('href');
+                        const name = a.textContent.trim();
+                        if (url && name) {
+                            links.push({
+                                name,
+                                url,
+                                desc: '',
+                                icon: '🌐',
+                                primaryCategory: '导入分类',
+                                secondaryCategory: ''
+                            });
+                        }
+                    });
+
+                    return links;
+                }
+
+                async function exportLinks() {
+                    try {
+                        const { value: format } = await ElementPlus.ElMessageBox.prompt('', '选择导出格式', {
+                            confirmButtonText: '导出',
+                            cancelButtonText: '取消',
+                            inputType: 'select',
+                            message: '请选择导出格式：',
+                            inputOptions: {
+                                'json': 'JSON格式（完整数据）',
+                                'json-simple': 'JSON格式（简化版）',
+                                'html': 'HTML书签格式',
+                                'csv': 'CSV表格格式'
+                            },
+                            inputValue: 'json'
+                        });
+
+                        let content, mimeType, extension;
+                        const timestamp = new Date().toISOString().slice(0, 10);
+
+                        switch (format) {
+                            case 'json':
+                                content = JSON.stringify(links.value, null, 2);
+                                mimeType = 'application/json';
+                                extension = 'json';
+                                break;
+
+                            case 'json-simple':
+                                const simpleData = links.value.map(link => ({
+                                    name: link.name,
+                                    url: link.url,
+                                    category: link.primaryCategory,
+                                    subcategory: link.secondaryCategory
+                                }));
+                                content = JSON.stringify(simpleData, null, 2);
+                                mimeType = 'application/json';
+                                extension = 'json';
+                                break;
+
+                            case 'html':
+                                content = generateBookmarkHTML(links.value);
+                                mimeType = 'text/html';
+                                extension = 'html';
+                                break;
+
+                            case 'csv':
+                                content = generateCSV(links.value);
+                                mimeType = 'text/csv';
+                                extension = 'csv';
+                                break;
+
+                            default:
+                                content = JSON.stringify(links.value, null, 2);
+                                mimeType = 'application/json';
+                                extension = 'json';
+                        }
+
+                        const blob = new Blob([content], { type: mimeType + ';charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `nav-links-${timestamp}.${extension}`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        ElementPlus.ElMessage.success('导出成功');
+                    } catch (error) {
+                        // 用户取消或出错
+                    }
+                }
+
+                // 生成HTML书签格式
+                function generateBookmarkHTML(links) {
+                    let html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<!-- This is an automatically generated file. -->
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>书签</TITLE>
+<H1>书签</H1>
+<DL><p>\n`;
+
+                    const categories = {};
+                    links.forEach(link => {
+                        const cat = link.primaryCategory || '未分类';
+                        if (!categories[cat]) categories[cat] = [];
+                        categories[cat].push(link);
+                    });
+
+                    Object.keys(categories).sort().forEach(cat => {
+                        html += `    <DT><H3>${cat}</H3>\n    <DL><p>\n`;
+                        categories[cat].forEach(link => {
+                            html += `        <DT><A HREF="${link.url}">${link.name}</A>\n`;
+                        });
+                        html += `    </DL><p>\n`;
+                    });
+
+                    html += `</DL><p>`;
+                    return html;
+                }
+
+                // 生成CSV格式
+                function generateCSV(links) {
+                    let csv = '名称,网址,描述,一级分类,二级分类\n';
+                    links.forEach(link => {
+                        const row = [
+                            `"${(link.name || '').replace(/"/g, '""')}"`,
+                            `"${(link.url || '').replace(/"/g, '""')}"`,
+                            `"${(link.desc || '').replace(/"/g, '""')}"`,
+                            `"${(link.primaryCategory || '').replace(/"/g, '""')}"`,
+                            `"${(link.secondaryCategory || '').replace(/"/g, '""')}"`
+                        ];
+                        csv += row.join(',') + '\n';
+                    });
+                    return csv;
+                }
+
+                // 图标相关方法
+                function isEmoji(str) {
+                    if (!str) return false;
+                    // 简单的 emoji 判断：长度小于10且不是http开头
+                    return str.length < 10 && !str.startsWith('http');
+                }
+
+                async function autoGetIcon() {
+                    if (!linkForm.value.url) {
+                        ElementPlus.ElMessage.warning('请先填写网址');
+                        return;
+                    }
+
+                    iconLoading.value = true;
+                    try {
+                        // 从URL提取域名
+                        const url = new URL(linkForm.value.url.startsWith('http') ? linkForm.value.url : 'https://' + linkForm.value.url);
+                        const domain = url.hostname;
+
+                        // 尝试多个 favicon 获取方式
+                        const faviconUrls = [
+                            `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+                            `https://api.iowen.cn/favicon/${domain}.png`,
+                            `${url.origin}/favicon.ico`
+                        ];
+
+                        // 尝试第一个可用的图标
+                        for (const faviconUrl of faviconUrls) {
+                            try {
+                                // 测试图标是否可访问
+                                const testImg = new Image();
+                                await new Promise((resolve, reject) => {
+                                    testImg.onload = resolve;
+                                    testImg.onerror = reject;
+                                    testImg.src = faviconUrl;
+                                });
+
+                                // 如果成功加载，使用这个URL
+                                linkForm.value.icon = faviconUrl;
+                                ElementPlus.ElMessage.success('图标获取成功');
+                                return;
+                            } catch (e) {
+                                continue;
+                            }
+                        }
+
+                        // 所有尝试都失败，使用默认emoji
+                        linkForm.value.icon = '🌐';
+                        ElementPlus.ElMessage.warning('无法获取图标，已使用默认图标');
+                    } catch (error) {
+                        linkForm.value.icon = '🌐';
+                        ElementPlus.ElMessage.error('获取图标失败：' + error.message);
+                    } finally {
+                        iconLoading.value = false;
+                    }
+                }
+
+                function onIconError() {
+                    // 图标加载失败时的处理
+                    linkForm.value.icon = '🌐';
+                }
+
+                // 用户管理方法
+                function showAddUserDialog() {
+                    userForm.value = {
+                        username: '',
+                        password: '',
+                        role: 'user'
+                    };
+                    userDialogVisible.value = true;
+                }
+
+                async function saveUserForm() {
+                    try {
+                        // 验证表单
+                        if (!userForm.value.username || !userForm.value.password) {
+                            ElementPlus.ElMessage.warning('请填写用户名和密码');
+                            return;
+                        }
+
+                        await request('/api/admin/users', {
+                            method: 'POST',
+                            body: JSON.stringify(userForm.value)
+                        });
+
+                        ElementPlus.ElMessage.success('添加成功');
+                        userDialogVisible.value = false;
+                        await loadUsers();
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                async function changePassword(user) {
+                    try {
+                        const { value } = await ElementPlus.ElMessageBox.prompt('请输入新密码', '修改密码', {
+                            inputType: 'password'
+                        });
+
+                        await request(`/api/admin/users/${user.username}/password`, {
+                            method: 'PUT',
+                            body: JSON.stringify({ password: value })
+                        });
+
+                        ElementPlus.ElMessage.success('密码修改成功');
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                async function deleteUser(user) {
+                    try {
+                        await ElementPlus.ElMessageBox.confirm(`确定要删除用户"${user.username}"吗？`, '提示', {
+                            type: 'warning'
+                        });
+
+                        await request(`/api/admin/users/${user.username}`, {
+                            method: 'DELETE'
+                        });
+
+                        ElementPlus.ElMessage.success('删除成功');
+                        await loadUsers();
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                // 备份管理方法
+                async function createBackup() {
+                    try {
+                        // 转换为结构化格式（这里简化处理）
+                        const backup = {
+                            id: Date.now(),
+                            name: `备份_${formatDate(new Date())}`,
+                            date: new Date().toISOString(),
+                            data: { links: links.value },
+                            format: 'structured',
+                            size: JSON.stringify(links.value).length
+                        };
+
+                        await request('/api/backups', {
+                            method: 'POST',
+                            body: JSON.stringify({ backup })
+                        });
+
+                        ElementPlus.ElMessage.success('备份成功');
+                        await loadBackups();
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                async function restoreBackup(backup) {
+                    try {
+                        await ElementPlus.ElMessageBox.confirm('确定要恢复此备份吗？当前数据将被覆盖！', '提示', {
+                            type: 'warning'
+                        });
+
+                        await request('/api/backups/restore', {
+                            method: 'POST',
+                            body: JSON.stringify({ backupData: backup.data.links || backup.data })
+                        });
+
+                        ElementPlus.ElMessage.success('恢复成功');
+                        await loadLinks();
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                function downloadBackup(backup) {
+                    const dataStr = JSON.stringify(backup.data, null, 2);
+                    const blob = new Blob([dataStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${backup.name}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    ElementPlus.ElMessage.success('下载成功');
+                }
+
+                async function clearAllBackups() {
+                    try {
+                        await ElementPlus.ElMessageBox.confirm('确定要清空所有备份吗？此操作不可恢复！', '提示', {
+                            type: 'warning'
+                        });
+
+                        await request('/api/backups', {
+                            method: 'DELETE'
+                        });
+
+                        ElementPlus.ElMessage.success('清空成功');
+                        await loadBackups();
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                // 分类管理方法
+                async function loadCategories() {
+                    try {
+                        const result = await request('/api/admin/categories');
+                        if (result.success) {
+                            // 将分类数据转换为带链接数的格式
+                            const primaryWithCount = result.data.primary.map(name => ({
+                                name,
+                                count: links.value.filter(l => l.primaryCategory === name).length
+                            }));
+
+                            const secondaryWithCount = {};
+                            Object.keys(result.data.secondary).forEach(primary => {
+                                secondaryWithCount[primary] = result.data.secondary[primary].map(name => ({
+                                    name,
+                                    count: links.value.filter(l =>
+                                        l.primaryCategory === primary && l.secondaryCategory === name
+                                    ).length
+                                }));
+                            });
+
+                            categoryData.value = {
+                                primary: primaryWithCount,
+                                secondary: secondaryWithCount
+                            };
+
+                            // 初始化拖拽排序（延迟执行，等待DOM渲染）
+                            setTimeout(initCategorySortable, 100);
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                // 初始化分类拖拽排序
+                function initCategorySortable() {
+                    // 等待Vue渲染完成
+                    setTimeout(() => {
+                        if (!window.Sortable) {
+                            console.error('Sortable.js未加载');
+                            return;
+                        }
+
+                        // 初始化一级分类拖拽 - 选择第一个el-card中的表格
+                        const allCards = document.querySelectorAll('.admin-content .el-card');
+                        if (allCards.length >= 2) {
+                            // 第二个card是一级分类卡片（第一个是操作按钮卡片）
+                            const primaryCard = allCards[1];
+                            const primaryTableBody = primaryCard.querySelector('.el-table__body-wrapper tbody');
+
+                            if (primaryTableBody && !primaryTableBody.classList.contains('sortable-initialized')) {
+                                primaryTableBody.classList.add('sortable-initialized');
+                                new Sortable(primaryTableBody, {
+                                    animation: 150,
+                                    handle: 'tr',
+                                    ghostClass: 'sortable-ghost',
+                                    onEnd: async (evt) => {
+                                        const item = categoryData.value.primary.splice(evt.oldIndex, 1)[0];
+                                        categoryData.value.primary.splice(evt.newIndex, 0, item);
+                                        await saveCategoryOrder();
+                                    }
+                                });
+                            }
+                        }
+                    }, 300);
+                }
+
+                // 折叠面板展开/收起事件处理
+                function handleCollapseChange(activeName) {
+                    if (!activeName) return;
+
+                    // 延迟等待DOM渲染完成
+                    setTimeout(() => {
+                        const primaryName = activeName;
+                        const primaryIndex = categoryData.value.primary.findIndex(p => p.name === primaryName);
+
+                        if (primaryIndex === -1) return;
+
+                        // 在二级分类卡片中找到展开的折叠面板
+                        const secondaryCard = document.querySelectorAll('.admin-content .el-card')[2]; // 第三个card
+                        if (!secondaryCard) return;
+
+                        const activeCollapse = secondaryCard.querySelector(`.el-collapse-item[data-index="${primaryIndex}"]`);
+                        if (!activeCollapse) return;
+
+                        const table = activeCollapse.querySelector('.el-table__body-wrapper tbody');
+                        if (table && !table.classList.contains('sortable-initialized')) {
+                            initSecondaryDrag(table, primaryName);
+                        }
+                    }, 350);
+                }
+
+                // 初始化二级分类拖拽
+                function initSecondaryDrag(tableBody, primaryName) {
+                    if (!window.Sortable || !tableBody) return;
+
+                    tableBody.classList.add('sortable-initialized');
+
+                    new Sortable(tableBody, {
+                        animation: 150,
+                        handle: 'tr',
+                        ghostClass: 'sortable-ghost',
+                        onEnd: async (evt) => {
+                            // 更新二级分类顺序
+                            const secondaryList = categoryData.value.secondary[primaryName];
+                            if (secondaryList) {
+                                const item = secondaryList.splice(evt.oldIndex, 1)[0];
+                                secondaryList.splice(evt.newIndex, 0, item);
+                                await saveCategoryOrder();
+                            }
+                        }
+                    });
+                }
+
+                // 保存分类排序
+                async function saveCategoryOrder() {
+                    try {
+                        const primary = categoryData.value.primary.map(item => item.name);
+                        const secondary = {};
+                        Object.keys(categoryData.value.secondary).forEach(key => {
+                            secondary[key] = categoryData.value.secondary[key].map(item => item.name);
+                        });
+
+                        const result = await request('/api/admin/categories/reorder', {
+                            method: 'PUT',
+                            body: JSON.stringify({ primary, secondary })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('排序已保存');
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                function getSecondaryList(primaryName) {
+                    return categoryData.value.secondary[primaryName] || [];
+                }
+
+                async function renameCategory(oldName, type, parentCategory = null) {
+                    try {
+                        const { value: newName } = await ElementPlus.ElMessageBox.prompt(
+                            `请输入新的${type === 'primary' ? '一级' : '二级'}分类名称`,
+                            '重命名分类',
+                            {
+                                inputValue: oldName,
+                                inputPattern: /.+/,
+                                inputErrorMessage: '分类名称不能为空'
+                            }
+                        );
+
+                        if (newName === oldName) {
+                            ElementPlus.ElMessage.info('名称未改变');
+                            return;
+                        }
+
+                        const result = await request('/api/admin/categories/rename', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                oldName,
+                                newName,
+                                type,
+                                parentCategory
+                            })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('重命名成功');
+                            // 更新本地数据
+                            links.value = result.data;
+                            await loadCategories();
+                        }
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                async function deleteCategory(name, type, parentCategory = null) {
+                    try {
+                        const warningMsg = type === 'primary'
+                            ? `确定要删除一级分类"${name}"吗？该分类下的所有链接将被移至"未分类"！`
+                            : `确定要删除二级分类"${name}"吗？该分类下的所有链接的二级分类将被清空！`;
+
+                        await ElementPlus.ElMessageBox.confirm(warningMsg, '提示', {
+                            type: 'warning'
+                        });
+
+                        const params = new URLSearchParams({
+                            name,
+                            type,
+                            ...(parentCategory && { parentCategory })
+                        });
+
+                        const result = await request(`/api/admin/categories?${params}`, {
+                            method: 'DELETE'
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('删除成功');
+                            // 更新本地数据
+                            links.value = result.data;
+                            await loadCategories();
+                        }
+                    } catch (error) {
+                        // 取消或错误
+                    }
+                }
+
+                // 搜索引擎管理方法
+                async function loadSearchEngines() {
+                    try {
+                        const result = await request('/api/settings/search-engines');
+                        if (result.success) {
+                            searchEngines.value = result.data;
+                            // 转换为数组格式方便表格展示
+                            searchEnginesList.value = Object.keys(result.data).map(key => ({
+                                key,
+                                ...result.data[key]
+                            }));
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                function showAddEngineDialog() {
+                    engineForm.value = {
+                        key: '',
+                        name: '',
+                        url: '',
+                        placeholder: '',
+                        icon: '🔍',
+                        enabled: true
+                    };
+                    engineDialogVisible.value = true;
+                }
+
+                function addEngine() {
+                    if (!engineForm.value.key || !engineForm.value.url) {
+                        ElementPlus.ElMessage.warning('请填写标识和URL');
+                        return;
+                    }
+                    searchEnginesList.value.push({ ...engineForm.value });
+                    engineDialogVisible.value = false;
+                }
+
+                function deleteEngine(key) {
+                    searchEnginesList.value = searchEnginesList.value.filter(e => e.key !== key);
+                }
+
+                async function saveEngines() {
+                    try {
+                        // 转换回对象格式
+                        const engines = {};
+                        searchEnginesList.value.forEach(item => {
+                            const { key, ...config } = item;
+                            engines[key] = config;
+                        });
+
+                        const result = await request('/api/admin/settings/search-engines', {
+                            method: 'POST',
+                            body: JSON.stringify({ engines })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('保存成功');
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                // 热点配置管理方法
+                async function loadHotNewsConfig() {
+                    try {
+                        const result = await request('/api/settings/hot-news');
+                        if (result.success) {
+                            hotNewsConfig.value = result.data;
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                function showAddPlatformDialog() {
+                    platformForm.value = {
+                        key: '',
+                        name: '',
+                        apiUrl: '',
+                        icon: '🔥',
+                        color: '#667eea',
+                        enabled: true
+                    };
+                    platformDialogVisible.value = true;
+                }
+
+                function addPlatform() {
+                    if (!platformForm.value.key || !platformForm.value.name) {
+                        ElementPlus.ElMessage.warning('请填写标识和名称');
+                        return;
+                    }
+                    hotNewsConfig.value.platforms.push({ ...platformForm.value });
+                    platformDialogVisible.value = false;
+                }
+
+                function deletePlatform(index) {
+                    hotNewsConfig.value.platforms.splice(index, 1);
+                }
+
+                async function saveHotNewsConfig() {
+                    try {
+                        const result = await request('/api/admin/settings/hot-news', {
+                            method: 'POST',
+                            body: JSON.stringify(hotNewsConfig.value)
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('保存成功');
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                // 静态项目管理方法
+                async function loadStaticProjects() {
+                    try {
+                        const result = await request('/api/static-projects');
+                        if (result.success) {
+                            staticProjects.value = result.data;
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                async function handleFileSelect(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        await uploadProject(file);
+                        event.target.value = ''; // 重置input
+                    }
+                }
+
+                function handleFileDrop(event) {
+                    uploadDragover.value = false;
+                    const file = event.dataTransfer.files[0];
+                    if (file) {
+                        if (!file.name.endsWith('.zip')) {
+                            ElementPlus.ElMessage.error('只支持 ZIP 文件');
+                            return;
+                        }
+                        uploadProject(file);
+                    }
+                }
+
+                async function uploadProject(file) {
+                    if (file.size > 50 * 1024 * 1024) {
+                        ElementPlus.ElMessage.error('文件大小不能超过 50MB');
+                        return;
+                    }
+
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    if (newProjectName.value) {
+                        formData.append('projectName', newProjectName.value);
+                    }
+
+                    try {
+                        uploadProgress.value = 50; // 简单的进度指示
+
+                        const response = await fetch(API_BASE + '/api/static-projects/upload', {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'include'
+                        });
+
+                        uploadProgress.value = 100;
+
+                        const result = await response.json();
+                        if (!response.ok) {
+                            throw new Error(result.message || '上传失败');
+                        }
+
+                        ElementPlus.ElMessage.success('上传成功');
+                        newProjectName.value = '';
+                        uploadProgress.value = 0;
+                        await loadStaticProjects();
+                    } catch (error) {
+                        uploadProgress.value = 0;
+                        ElementPlus.ElMessage.error(error.message);
+                    }
+                }
+
+                function openProject(project) {
+                    window.open(project.url, '_blank');
+                }
+
+                function copyProjectUrl(project) {
+                    const url = window.location.origin + project.url;
+                    navigator.clipboard.writeText(url).then(() => {
+                        ElementPlus.ElMessage.success('链接已复制到剪贴板');
+                    }).catch(() => {
+                        ElementPlus.ElMessage.error('复制失败，请手动复制');
+                    });
+                }
+
+                function showRenameDialog(project) {
+                    renamingProject.value = project;
+                    newName.value = project.name;
+                    renameDialogVisible.value = true;
+                }
+
+                async function renameProject() {
+                    if (!newName.value || newName.value === renamingProject.value.name) {
+                        return;
+                    }
+
+                    try {
+                        const result = await request(`/api/static-projects/${renamingProject.value.name}`, {
+                            method: 'PUT',
+                            body: JSON.stringify({ newName: newName.value })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('重命名成功');
+                            renameDialogVisible.value = false;
+                            await loadStaticProjects();
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                async function deleteProject(project) {
+                    try {
+                        await ElementPlus.ElMessageBox.confirm(
+                            `确定要删除项目 "${project.name}" 吗？此操作不可撤销！`,
+                            '删除确认',
+                            {
+                                confirmButtonText: '确定',
+                                cancelButtonText: '取消',
+                                type: 'warning'
+                            }
+                        );
+
+                        const result = await request(`/api/static-projects/${project.name}`, {
+                            method: 'DELETE'
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('删除成功');
+                            await loadStaticProjects();
+                        }
+                    } catch (error) {
+                        if (error !== 'cancel') {
+                            // 错误已处理
+                        }
+                    }
+                }
+
+                // 显示项目元数据编辑对话框
+                function showProjectMetaDialog(project) {
+                    projectMetaForm.value = {
+                        projectName: project.name,
+                        displayName: project.displayName || project.name,
+                        icon: project.icon || '📦',
+                        description: project.description || '',
+                        primaryCategory: project.primaryCategory || '我的项目',
+                        secondaryCategory: project.secondaryCategory || '静态页面'
+                    };
+                    projectMetaDialogVisible.value = true;
+                }
+
+                // 保存项目元数据
+                async function saveProjectMeta() {
+                    try {
+                        const result = await request(`/api/static-projects/${projectMetaForm.value.projectName}/meta`, {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                icon: projectMetaForm.value.icon,
+                                displayName: projectMetaForm.value.displayName,
+                                description: projectMetaForm.value.description,
+                                primaryCategory: projectMetaForm.value.primaryCategory,
+                                secondaryCategory: projectMetaForm.value.secondaryCategory
+                            })
+                        });
+
+                        if (result.success) {
+                            ElementPlus.ElMessage.success('保存成功');
+                            projectMetaDialogVisible.value = false;
+                            await loadStaticProjects();
+                        }
+                    } catch (error) {
+                        // 错误已处理
+                    }
+                }
+
+                // Emoji 选择器（简化版）
+                function showEmojiPicker() {
+                    const emojis = ['📦', '🌐', '💻', '📱', '🎨', '📊', '📝', '✅', '🚀', '⚙️', '🔧', '🛠️', '📁', '📂', '🎯', '💡', '🔥', '⭐', '🎉', '🏆'];
+                    ElementPlus.ElMessageBox.prompt('选择一个 Emoji 或输入自定义内容', '图标选择', {
+                        inputValue: emojis.join(' '),
+                        inputPlaceholder: '点击复制或输入自定义图标'
+                    }).then(({ value }) => {
+                        if (value) {
+                            projectMetaForm.value.icon = value.trim();
+                        }
+                    }).catch(() => {
+                        // 取消
+                    });
+                }
+
+                // 工具函数
+                function formatDate(date) {
+                    const d = new Date(date);
+                    return d.toLocaleString('zh-CN');
+                }
+
+                function formatSize(bytes) {
+                    if (bytes < 1024) return bytes + ' B';
+                    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+                    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+                }
+
+                function goToLogin() {
+                    window.location.href = '/';
+                }
+
+                function goToHomePage() {
+                    window.location.href = '/';
+                }
+
+                async function handleLogout() {
+                    try {
+                        await request('/api/logout', { method: 'POST' });
+                        window.location.href = '/';
+                    } catch (error) {
+                        // 错误处理
+                    }
+                }
+
+                // 监听一级分类变化，自动清空不匹配的二级分类
+                watch(() => linkForm.value.primaryCategory, (newPrimary, oldPrimary) => {
+                    if (newPrimary !== oldPrimary && linkForm.value.secondaryCategory) {
+                        // 检查当前二级分类是否属于新的一级分类
+                        const validSecondaries = links.value
+                            .filter(link => link.primaryCategory === newPrimary)
+                            .map(link => link.secondaryCategory);
+
+                        if (!validSecondaries.includes(linkForm.value.secondaryCategory)) {
+                            linkForm.value.secondaryCategory = '';
+                        }
+                    }
+                });
+
+                onMounted(() => {
+                    checkAdmin();
+                });
+
+                return {
+                    loading,
+                    isAdmin,
+                    username,
+                    currentMenu,
+                    stats,
+                    links,
+                    selectedLinks,
+                    searchKeyword,
+                    filteredLinks,
+                    primaryCategories,
+                    availableSecondaryCategories,
+                    linkDialogVisible,
+                    editingLink,
+                    linkForm,
+                    users,
+                    userDialogVisible,
+                    userForm,
+                    backups,
+                    categoryData,
+                    activePrimaryCategories,
+                    importDialogVisible,
+                    handleMenuSelect,
+                    showAddLinkDialog,
+                    editLink,
+                    saveLinkForm,
+                    deleteLink,
+                    handleSelectionChange,
+                    batchDeleteLinks,
+                    deduplicateLinks,
+                    showImportDialog,
+                    handleImportFile,
+                    exportLinks,
+                    iconLoading,
+                    isEmoji,
+                    autoGetIcon,
+                    onIconError,
+                    showAddUserDialog,
+                    saveUserForm,
+                    changePassword,
+                    deleteUser,
+                    createBackup,
+                    restoreBackup,
+                    downloadBackup,
+                    clearAllBackups,
+                    loadCategories,
+                    saveCategoryOrder,
+                    initCategorySortable,
+                    handleCollapseChange,
+                    initSecondaryDrag,
+                    getSecondaryList,
+                    renameCategory,
+                    deleteCategory,
+                    searchEngines,
+                    searchEnginesList,
+                    engineDialogVisible,
+                    engineForm,
+                    loadSearchEngines,
+                    showAddEngineDialog,
+                    addEngine,
+                    deleteEngine,
+                    saveEngines,
+                    hotNewsConfig,
+                    platformDialogVisible,
+                    platformForm,
+                    loadHotNewsConfig,
+                    showAddPlatformDialog,
+                    addPlatform,
+                    deletePlatform,
+                    saveHotNewsConfig,
+                    staticProjects,
+                    newProjectName,
+                    uploadProgress,
+                    uploadDragover,
+                    renameDialogVisible,
+                    renamingProject,
+                    newName,
+                    loadStaticProjects,
+                    handleFileSelect,
+                    handleFileDrop,
+                    openProject,
+                    copyProjectUrl,
+                    showRenameDialog,
+                    renameProject,
+                    deleteProject,
+                    projectMetaDialogVisible,
+                    projectMetaForm,
+                    showProjectMetaDialog,
+                    saveProjectMeta,
+                    showEmojiPicker,
+                    formatDate,
+                    formatSize,
+                    goToLogin,
+                    goToHomePage,
+                    handleLogout
+                };
+            }
+        });
+
+        // 使用 Element Plus
+        app.use(ElementPlus);
+
+        // 注册 Element Plus 图标
+        for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+            app.component(key, component);
+        }
+
+        // 挂载应用
+        app.mount('#app');
+    </script>
+</body>
+</html>

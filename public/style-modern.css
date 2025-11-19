@@ -1,0 +1,1572 @@
+/* ===========================================
+   Apple 风格设计系统 - 极简 + 精致
+   =========================================== */
+
+/* 全屏显示修复 */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    max-width: none !important;
+    width: 100% !important;
+}
+
+.main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.content {
+    flex: 1;
+}
+
+/* ===========================================
+   Apple 设计系统 - CSS 变量
+   =========================================== */
+:root {
+    /* Apple 蓝 - 主色调 */
+    --apple-blue: #0071e3;
+    --apple-blue-hover: #0077ed;
+    --apple-blue-active: #006edb;
+
+    /* 背景色 */
+    --bg-primary: #ffffff;
+    --bg-secondary: #fbfbfd;
+    --bg-tertiary: #f5f5f7;
+
+    /* 卡片背景 */
+    --card-bg: rgba(255, 255, 255, 0.72);
+    --card-border: rgba(0, 0, 0, 0.04);
+
+    /* 文本颜色 */
+    --text-primary: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-tertiary: #86868b;
+
+    /* 间距系统 */
+    --spacing-xs: 8px;
+    --spacing-sm: 12px;
+    --spacing-md: 20px;
+    --spacing-lg: 32px;
+    --spacing-xl: 48px;
+    --spacing-2xl: 64px;
+
+    /* 圆角系统 */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+
+    /* 阴影系统 - 柔和精致 */
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+
+    /* 毛玻璃效果 */
+    --blur-amount: 20px;
+    --blur-saturation: 180%;
+}
+
+/* 深色模式 - Apple 风格 */
+[data-theme="dark"] {
+    --apple-blue: #0a84ff;
+    --apple-blue-hover: #409cff;
+    --apple-blue-active: #0077ed;
+
+    --bg-primary: #000000;
+    --bg-secondary: #1d1d1f;
+    --bg-tertiary: #2c2c2e;
+
+    --card-bg: rgba(28, 28, 30, 0.72);
+    --card-border: rgba(255, 255, 255, 0.08);
+
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-tertiary: #6e6e73;
+
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ===========================================
+   全局背景 - 纯净简约
+   =========================================== */
+body {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ===========================================
+   登录页面 - 毛玻璃效果
+   =========================================== */
+.login-box {
+    background: var(--card-bg);
+    backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    transition: all 0.4s cubic-bezier(0.28, 0, 0.21, 1);
+}
+
+/* ===========================================
+   输入框 - Apple 风格
+   =========================================== */
+.login-form input,
+#searchInput {
+    background: var(--bg-primary);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 16px;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.login-form input:focus,
+#searchInput:focus {
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+}
+
+[data-theme="dark"] .login-form input,
+[data-theme="dark"] #searchInput {
+    background: var(--bg-tertiary);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .login-form input:focus,
+[data-theme="dark"] #searchInput:focus {
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.2);
+}
+
+/* ===========================================
+   按钮 - Apple 蓝
+   =========================================== */
+.login-btn,
+.search-submit-btn,
+button[type="submit"] {
+    background: var(--apple-blue);
+    border: none;
+    color: white;
+    font-weight: 500;
+    font-size: 16px;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: none;
+}
+
+.login-btn:hover,
+.search-submit-btn:hover,
+button[type="submit"]:hover {
+    background: var(--apple-blue-hover);
+}
+
+.login-btn:active,
+.search-submit-btn:active,
+button[type="submit"]:active {
+    background: var(--apple-blue-active);
+    transform: scale(0.98);
+}
+
+/* ===========================================
+   导航卡片 - 毛玻璃 + 精致阴影
+   =========================================== */
+.link-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    transition: all 0.3s cubic-bezier(0.28, 0, 0.21, 1);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+}
+
+.link-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] .link-card {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .link-card:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ===========================================
+   侧边栏 - 毛玻璃效果
+   =========================================== */
+.sidebar {
+    background: var(--card-bg);
+    backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    border-right: 1px solid var(--card-border);
+}
+
+/* 取消折叠功能 - 隐藏折叠按钮 */
+.sidebar-toggle {
+    display: none !important;
+}
+
+/* 隐藏侧边栏的二级分类区域 */
+.secondary-category-wrapper,
+#secondaryCategoryWrapper {
+    display: none !important;
+}
+
+/* ===========================================
+   头部导航 - 毛玻璃效果
+   =========================================== */
+.header {
+    background: var(--card-bg);
+    backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    border-bottom: 1px solid var(--card-border);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ===========================================
+   搜索引擎区域 - 清爽卡片
+   =========================================== */
+.multi-search-box {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+/* ===========================================
+   分类按钮 - 扁平简约
+   =========================================== */
+.category-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.category-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.category-btn.active {
+    background: var(--apple-blue);
+    color: white;
+}
+
+/* ===========================================
+   主内容区二级分类导航
+   =========================================== */
+.content-secondary-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin: var(--spacing-md) 0 var(--spacing-lg) 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.content-secondary-btn {
+    padding: 8px 16px;
+    border: none;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.content-secondary-btn:hover {
+    background: rgba(0, 113, 227, 0.1);
+    color: var(--apple-blue);
+}
+
+.content-secondary-btn.active {
+    background: var(--apple-blue);
+    color: white;
+}
+
+[data-theme="dark"] .content-secondary-btn {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .content-secondary-btn:hover {
+    background: rgba(10, 132, 255, 0.2);
+}
+
+/* ===========================================
+   热点新闻卡片
+   =========================================== */
+.platform-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--card-border);
+    transition: all 0.3s cubic-bezier(0.28, 0, 0.21, 1);
+    box-shadow: var(--shadow-sm);
+}
+
+.platform-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* 新闻项悬停效果 */
+.news-item {
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.news-item:hover {
+    background: rgba(0, 113, 227, 0.06);
+}
+
+[data-theme="dark"] .news-item:hover {
+    background: rgba(10, 132, 255, 0.15);
+}
+
+/* 新闻标题文本截断 */
+.news-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* 热点平台卡片内容区域防止滚动条 */
+.platform-card-body {
+    overflow: hidden;
+}
+
+.platform-card .news-info {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.platform-card .news-info .news-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ===========================================
+   模态框 - 毛玻璃效果
+   =========================================== */
+.modal-content {
+    background: var(--card-bg);
+    backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--blur-saturation));
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ===========================================
+   下拉选择框（通用）
+   =========================================== */
+select {
+    background: var(--bg-primary);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius-md);
+    padding: 10px 15px;
+    transition: all 0.2s ease;
+    color: var(--text-primary);
+}
+
+select:focus {
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+    outline: none;
+}
+
+[data-theme="dark"] select {
+    background: var(--bg-tertiary);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] select:focus {
+    box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.2);
+}
+
+/* ===========================================
+   滚动条美化 - Apple 风格
+   =========================================== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* ===========================================
+   动画效果 - 流畅自然
+   =========================================== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.link-card,
+.platform-card,
+.category-section {
+    animation: fadeInUp 0.4s cubic-bezier(0.28, 0, 0.21, 1);
+}
+
+/* ===========================================
+   主题切换按钮
+   =========================================== */
+.theme-btn {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+    border: none;
+    padding: 8px 16px;
+}
+
+.theme-btn:hover {
+    background: rgba(0, 113, 227, 0.1);
+    transform: scale(1.05);
+}
+
+[data-theme="dark"] .theme-btn {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .theme-btn:hover {
+    background: rgba(10, 132, 255, 0.2);
+}
+
+/* ===========================================
+   隐藏所有前端编辑功能
+   =========================================== */
+.fab {
+    display: none !important;
+}
+
+.link-actions {
+    display: none !important;
+}
+
+/* ===========================================
+   响应式优化
+   =========================================== */
+@media (max-width: 768px) {
+    :root {
+        --spacing-lg: 24px;
+        --spacing-xl: 32px;
+        --spacing-2xl: 48px;
+    }
+
+    .link-card:hover {
+        transform: none;
+    }
+
+    .platform-card:hover {
+        transform: none;
+    }
+}
+
+/* ===========================================
+   细节优化 - 字体层级
+   =========================================== */
+/* 页面标题 - Logo */
+.logo {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+}
+
+/* 分类大标题 */
+.category-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-md);
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+}
+
+/* 二级分类标题 */
+.sub-category-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-sm);
+    letter-spacing: -0.3px;
+}
+
+/* 链接卡片标题 */
+.link-name {
+    font-size: 15px;
+    font-weight: 590;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+}
+
+/* 链接URL */
+.link-url {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-tertiary);
+    letter-spacing: 0;
+}
+
+/* 链接描述 */
+.link-desc {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    letter-spacing: -0.1px;
+}
+
+/* ===========================================
+   链接卡片内部布局优化
+   =========================================== */
+.link-card {
+    padding: 16px;
+}
+
+.link-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.link-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background: var(--bg-tertiary);
+}
+
+[data-theme="dark"] .link-icon {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.link-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.link-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.link-url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.link-desc {
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ===========================================
+   侧边栏优化
+   =========================================== */
+.sidebar {
+    width: 240px;
+    padding: 24px 16px;
+}
+
+.sidebar-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+    margin-bottom: var(--spacing-md);
+}
+
+/* ===========================================
+   头部导航优化
+   =========================================== */
+.header {
+    height: 60px;
+    padding: 0 var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.header-buttons {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+/* 搜索框容器 */
+.search-box {
+    flex: 1;
+    max-width: 400px;
+}
+
+.search-box input {
+    width: 100%;
+}
+
+/* ===========================================
+   分类导航优化
+   =========================================== */
+.category-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.category-btn {
+    justify-content: flex-start;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/* ===========================================
+   热点新闻卡片优化 - Apple风格头部
+   =========================================== */
+.platform-card {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.platform-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-md) 12px var(--spacing-md);
+    margin: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.02) 0%,
+        rgba(0, 0, 0, 0.01) 50%,
+        transparent 100%
+    );
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .platform-card-header {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.04) 0%,
+        rgba(255, 255, 255, 0.02) 50%,
+        transparent 100%
+    );
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.platform-card-body {
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md) var(--spacing-md);
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* 优化滚动条 */
+.platform-card-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.platform-card-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.platform-card-body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 2px;
+}
+
+.platform-card-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .platform-card-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .platform-card-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.platform-name {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+}
+
+.news-index {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    width: 24px;
+    text-align: center;
+}
+
+.news-index.hot {
+    color: #ff3b30;
+}
+
+.news-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    letter-spacing: -0.15px;
+}
+
+.news-heat {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+/* ===========================================
+   搜索引擎区域优化 - 一体化设计
+   =========================================== */
+.search-engine-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.multi-search-box {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    background: var(--bg-primary);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.multi-search-box:hover {
+    border-color: rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.multi-search-box:focus-within {
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+}
+
+[data-theme="dark"] .multi-search-box {
+    background: var(--bg-tertiary);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .multi-search-box:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .multi-search-box:focus-within {
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.2);
+}
+
+.engine-select {
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+    min-width: 160px;
+    border: none;
+    border-right: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 0;
+    padding: 12px 32px 12px 16px; /* 右侧32px为下拉箭头留出空间 */
+    background: transparent;
+    outline: none;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease;
+}
+
+.engine-select:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+[data-theme="dark"] .engine-select {
+    border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .engine-select:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.main-search-input {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+}
+
+.main-search-input input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 12px 16px;
+    outline: none;
+    box-shadow: none !important;
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+.main-search-input input::placeholder {
+    color: var(--text-tertiary);
+    opacity: 0.7;
+}
+
+.main-search-input input:focus::placeholder {
+    opacity: 0.5;
+}
+
+.search-submit-btn {
+    white-space: nowrap;
+    padding: 12px 24px;
+    border-radius: 0;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.search-submit-btn:hover {
+    background: var(--apple-blue-hover);
+}
+
+.search-submit-btn:active {
+    background: var(--apple-blue-active);
+    transform: none; /* 在一体化设计中不需要缩放效果 */
+}
+
+/* ===========================================
+   热点新闻区域优化 - 完全响应式
+   =========================================== */
+.hot-news-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.section-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+.section-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -1px;
+}
+
+/* 响应式网格 - 智能自适应 */
+.hot-news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--spacing-md);
+}
+
+/* 超大屏幕优化 */
+@media (min-width: 1600px) {
+    .hot-news-grid {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+/* 大屏幕 */
+@media (min-width: 1200px) and (max-width: 1599px) {
+    .hot-news-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* 中屏幕 */
+@media (min-width: 900px) and (max-width: 1199px) {
+    .hot-news-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* 平板 */
+@media (min-width: 600px) and (max-width: 899px) {
+    .hot-news-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-md);
+    }
+}
+
+/* 手机 */
+@media (max-width: 599px) {
+    .hot-news-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-sm);
+    }
+
+    .section-title {
+        font-size: 24px;
+    }
+
+    .platform-card-header {
+        padding: 12px 16px 10px 16px;
+    }
+
+    .platform-card-body {
+        padding: 8px 16px 12px 16px;
+    }
+
+    .platform-name {
+        font-size: 15px;
+    }
+
+    .news-item {
+        padding: 10px 8px;
+    }
+}
+
+/* ===========================================
+   导航链接区域优化
+   =========================================== */
+.navigation-section {
+    padding-bottom: var(--spacing-2xl);
+}
+
+.links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-md);
+}
+
+/* ===========================================
+   空状态优化
+   =========================================== */
+.empty-state {
+    text-align: center;
+    padding: var(--spacing-2xl);
+}
+
+.empty-state-icon {
+    font-size: 64px;
+    margin-bottom: var(--spacing-md);
+    opacity: 0.3;
+}
+
+.empty-state-text {
+    font-size: 16px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* ===========================================
+   Focus 状态优化 - 可访问性
+   =========================================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--apple-blue);
+    outline-offset: 2px;
+}
+
+/* ===========================================
+   微交互优化
+   =========================================== */
+/* 按钮点击反馈 */
+button:not(:disabled):active {
+    transform: scale(0.96);
+}
+
+/* 链接卡片点击反馈 */
+.link-card:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* 平滑过渡 - 仅应用于交互元素 */
+button,
+a,
+input,
+select,
+.link-card,
+.platform-card,
+.category-btn,
+.content-secondary-btn,
+.theme-btn,
+.news-item {
+    transition: background-color 0.2s cubic-bezier(0.28, 0, 0.21, 1),
+                border-color 0.2s cubic-bezier(0.28, 0, 0.21, 1),
+                color 0.2s cubic-bezier(0.28, 0, 0.21, 1),
+                opacity 0.2s cubic-bezier(0.28, 0, 0.21, 1),
+                box-shadow 0.3s cubic-bezier(0.28, 0, 0.21, 1),
+                transform 0.3s cubic-bezier(0.28, 0, 0.21, 1);
+}
+
+/* 保持动画流畅 */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ===========================================
+   登录页面背景优化
+   =========================================== */
+.login-container {
+    background: var(--bg-secondary);
+}
+
+/* ===========================================
+   内容区域边距优化
+   =========================================== */
+.content {
+    padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+/* ===========================================
+   分类区域间距优化
+   =========================================== */
+.category-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.category-section:last-child {
+    margin-bottom: 0;
+}
+
+/* ===========================================
+   响应式字体优化
+   =========================================== */
+@media (max-width: 768px) {
+    .category-title {
+        font-size: 24px;
+    }
+
+    .section-title {
+        font-size: 28px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .sidebar {
+        width: 220px;
+        padding: 20px 12px;
+    }
+
+    .header {
+        padding: 0 var(--spacing-md);
+    }
+
+    .content {
+        padding: var(--spacing-lg) var(--spacing-md);
+    }
+
+    .hot-news-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .links-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* 移动端搜索框恢复竖向布局 */
+    .multi-search-box {
+        flex-direction: column;
+    }
+
+    .engine-select {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] .engine-select {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .main-search-input {
+        flex-direction: column;
+    }
+
+    .search-submit-btn {
+        width: 100%;
+        border-radius: 0;
+    }
+}
+
+/* ===========================================
+   搜索框增强 - Apple风格细节
+   =========================================== */
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    padding-right: 40px; /* 为清除按钮留出空间 */
+}
+
+.search-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    opacity: 0.5;
+    font-size: 16px;
+}
+
+/* Placeholder样式优化 */
+input::placeholder {
+    color: var(--text-tertiary);
+    opacity: 0.6;
+}
+
+input:focus::placeholder {
+    opacity: 0.4;
+}
+
+/* ===========================================
+   卡片悬停增强 - 更细腻的阴影过渡
+   =========================================== */
+.link-card {
+    will-change: transform, box-shadow;
+}
+
+.link-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.platform-card {
+    will-change: transform, box-shadow;
+}
+
+.platform-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="dark"] .link-card:hover,
+[data-theme="dark"] .platform-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* ===========================================
+   深色模式对比度优化
+   =========================================== */
+[data-theme="dark"] .category-title,
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .link-name,
+[data-theme="dark"] .platform-name {
+    color: #ffffff; /* 纯白,提升可读性 */
+}
+
+[data-theme="dark"] .link-desc,
+[data-theme="dark"] .news-title {
+    color: #d1d1d6; /* 更亮的灰色,提升可读性 */
+}
+
+[data-theme="dark"] .link-url,
+[data-theme="dark"] .news-heat {
+    color: #98989d; /* 中等灰色 */
+}
+
+/* ===========================================
+   移动端触摸优化
+   =========================================== */
+@media (max-width: 768px) {
+    /* 增大可点击区域 */
+    .category-btn {
+        padding: 14px 16px;
+        font-size: 15px;
+    }
+
+    .content-secondary-btn {
+        padding: 12px 18px;
+        font-size: 15px;
+    }
+
+    .link-card {
+        padding: 20px;
+    }
+
+    /* 移除hover效果,使用active状态 */
+    .link-card:hover {
+        transform: none;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .link-card:active {
+        transform: scale(0.97);
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* 新闻项触摸优化 */
+    .news-item {
+        padding: 14px 12px;
+    }
+
+    .news-item:hover {
+        background: transparent;
+    }
+
+    .news-item:active {
+        background: rgba(0, 113, 227, 0.1);
+    }
+
+    [data-theme="dark"] .news-item:active {
+        background: rgba(10, 132, 255, 0.2);
+    }
+}
+
+/* ===========================================
+   骨架屏加载状态
+   =========================================== */
+@keyframes shimmer {
+    0% {
+        background-position: -468px 0;
+    }
+    100% {
+        background-position: 468px 0;
+    }
+}
+
+.skeleton {
+    animation: shimmer 1.2s ease-in-out infinite;
+    background: linear-gradient(
+        to right,
+        var(--bg-tertiary) 8%,
+        rgba(0, 0, 0, 0.05) 18%,
+        var(--bg-tertiary) 33%
+    );
+    background-size: 936px 100%;
+}
+
+[data-theme="dark"] .skeleton {
+    background: linear-gradient(
+        to right,
+        var(--bg-tertiary) 8%,
+        rgba(255, 255, 255, 0.05) 18%,
+        var(--bg-tertiary) 33%
+    );
+}
+
+.skeleton-text {
+    height: 12px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.skeleton-title {
+    height: 20px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    width: 60%;
+}
+
+.skeleton-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    border: 1px solid var(--card-border);
+}
+
+/* ===========================================
+   按钮激活状态增强
+   =========================================== */
+/* 搜索按钮的激活状态已在一体化设计部分定义 */
+
+.theme-btn:active {
+    transform: scale(0.95);
+}
+
+.category-btn:active {
+    transform: scale(0.97);
+}
+
+.content-secondary-btn:active {
+    transform: scale(0.97);
+}
+
+/* ===========================================
+   输入框内容区域优化
+   =========================================== */
+input[type="text"],
+input[type="password"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+/* 输入框激活时的边框加粗效果 */
+.login-form input:focus,
+#searchInput:focus {
+    border-width: 1.5px;
+    padding: 11.5px 15.5px; /* 补偿边框加粗 */
+}
+
+/* ===========================================
+   侧边栏分类按钮图标对齐
+   =========================================== */
+.category-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ===========================================
+   新闻标签优化
+   =========================================== */
+.news-index {
+    min-width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+
+.news-index.hot {
+    background: rgba(255, 59, 48, 0.1);
+    color: #ff3b30;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .news-index.hot {
+    background: rgba(255, 69, 58, 0.2);
+    color: #ff453a;
+}
+
+/* ===========================================
+   主搜索输入框增强
+   =========================================== */
+.main-search-input {
+    position: relative;
+}
+
+/* ===========================================
+   内容区视觉层次优化
+   =========================================== */
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-lg);
+}
+
+.section-title {
+    margin: 0;
+}
+
+/* ===========================================
+   链接卡片Favicon优化
+   =========================================== */
+.link-icon img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+/* ===========================================
+   滚动行为优化
+   =========================================== */
+html {
+    scroll-behavior: smooth;
+}
+
+/* 减少动画用户的快速滚动 */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* ===========================================
+   选择文本样式优化 - Apple蓝高亮
+   =========================================== */
+::selection {
+    background: rgba(0, 113, 227, 0.2);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] ::selection {
+    background: rgba(10, 132, 255, 0.3);
+    color: #ffffff;
+}
+
+/* ===========================================
+   加载动画 - 淡入效果增强
+   =========================================== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s cubic-bezier(0.28, 0, 0.21, 1);
+}
+
+/* ===========================================
+   空状态图标动画
+   =========================================== */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.empty-state-icon {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* ===========================================
+   平台卡片标题图标对齐
+   =========================================== */
+.platform-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.platform-name {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ===========================================
+   二级分类导航滚动优化
+   =========================================== */
+.content-secondary-nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+}
+
+.content-secondary-nav::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+/* ===========================================
+   按钮禁用状态
+   =========================================== */
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* ===========================================
+   链接卡片描述文本渐变遮罩(仅在截断时)
+   =========================================== */
+.link-desc {
+    position: relative;
+}
+
+/* ===========================================
+   性能优化 - GPU加速
+   =========================================== */
+.link-card,
+.platform-card,
+.category-btn,
+.theme-btn,
+.login-btn,
+.search-submit-btn {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}

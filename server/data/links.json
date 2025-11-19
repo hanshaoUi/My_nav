@@ -1,0 +1,119 @@
+[
+  {
+    "id": 1,
+    "name": "GitHub",
+    "url": "https://github.com",
+    "desc": "全球最大的代码托管平台",
+    "icon": "https://www.google.com/s2/favicons?domain=github.com&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "代码托管"
+  },
+  {
+    "id": 2,
+    "name": "Gitee",
+    "url": "https://gitee.com",
+    "desc": "国内优秀的代码托管平台",
+    "icon": "https://www.google.com/s2/favicons?domain=gitee.com&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "代码托管"
+  },
+  {
+    "id": 3,
+    "name": "GitLab",
+    "url": "https://gitlab.com",
+    "desc": "开源的代码托管平台",
+    "icon": "https://www.google.com/s2/favicons?domain=gitlab.com&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "代码托管"
+  },
+  {
+    "id": 4,
+    "name": "Stack Overflow",
+    "url": "https://stackoverflow.com",
+    "desc": "程序员问答社区",
+    "icon": "https://www.google.com/s2/favicons?domain=stackoverflow.com&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "学习资源"
+  },
+  {
+    "id": 5,
+    "name": "MDN Web Docs",
+    "url": "https://developer.mozilla.org",
+    "desc": "Web开发者文档",
+    "icon": "https://www.google.com/s2/favicons?domain=developer.mozilla.org&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "学习资源"
+  },
+  {
+    "id": 6,
+    "name": "掘金",
+    "url": "https://juejin.cn",
+    "desc": "中文技术社区",
+    "icon": "https://www.google.com/s2/favicons?domain=juejin.cn&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "学习资源"
+  },
+  {
+    "id": 7,
+    "name": "CodePen",
+    "url": "https://codepen.io",
+    "desc": "在线代码编辑器",
+    "icon": "https://www.google.com/s2/favicons?domain=codepen.io&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "工具平台"
+  },
+  {
+    "id": 8,
+    "name": "npm",
+    "url": "https://www.npmjs.com",
+    "desc": "JavaScript包管理器",
+    "icon": "https://www.google.com/s2/favicons?domain=www.npmjs.com&sz=64",
+    "primaryCategory": "开发工具",
+    "secondaryCategory": "工具平台"
+  },
+  {
+    "id": 16,
+    "name": "ChatGPT",
+    "url": "https://chat.openai.com",
+    "desc": "OpenAI的AI聊天机器人",
+    "icon": "https://www.google.com/s2/favicons?domain=chat.openai.com&sz=64",
+    "primaryCategory": "AI工具",
+    "secondaryCategory": "聊天助手"
+  },
+  {
+    "id": 17,
+    "name": "Claude",
+    "url": "https://claude.ai",
+    "desc": "Anthropic的AI助手",
+    "icon": "https://www.google.com/s2/favicons?domain=claude.ai&sz=64",
+    "primaryCategory": "AI工具",
+    "secondaryCategory": "聊天助手"
+  },
+  {
+    "id": 18,
+    "name": "文心一言",
+    "url": "https://yiyan.baidu.com",
+    "desc": "百度AI助手",
+    "icon": "https://www.google.com/s2/favicons?domain=yiyan.baidu.com&sz=64",
+    "primaryCategory": "AI工具",
+    "secondaryCategory": "聊天助手"
+  },
+  {
+    "id": 19,
+    "name": "Midjourney",
+    "url": "https://www.midjourney.com",
+    "desc": "AI绘画工具",
+    "icon": "https://www.google.com/s2/favicons?domain=www.midjourney.com&sz=64",
+    "primaryCategory": "AI工具",
+    "secondaryCategory": "创作工具"
+  },
+  {
+    "id": 20,
+    "name": "Stable Diffusion",
+    "url": "https://stablediffusionweb.com",
+    "desc": "开源AI绘画",
+    "icon": "https://www.google.com/s2/favicons?domain=stablediffusionweb.com&sz=64",
+    "primaryCategory": "AI工具",
+    "secondaryCategory": "创作工具"
+  }
+]

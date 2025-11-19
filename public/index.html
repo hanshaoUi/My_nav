@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的导航页</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-modern.css">
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🧭 我的导航</h1>
+                <p>请先登录以访问导航页面</p>
+            </div>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" required autocomplete="username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" required autocomplete="current-password" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="login-btn">登录</button>
+                </div>
+                <div class="login-error" id="loginError" style="display: none;"></div>
+            </form>
+            <div class="login-footer">
+                <p>登录有效期：24小时</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContainer" style="display: none;">
+        <!-- 侧边栏遮罩（移动端） -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- 侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">📑 分类</h2>
+                <button class="sidebar-toggle" id="sidebarToggle" title="收起侧边栏">
+                    <span>◀</span>
+                </button>
+            </div>
+            
+            <!-- 一级分类 -->
+            <nav class="category-nav">
+                <!-- 分类按钮将通过JavaScript动态生成 -->
+            </nav>
+
+            <!-- 二级分类 -->
+            <div class="secondary-category-wrapper" id="secondaryCategoryWrapper" style="display: none;">
+                <div class="secondary-category-title">二级分类</div>
+                <nav class="secondary-category-nav" id="secondaryCategoryNav">
+                </nav>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <div class="main-wrapper">
+            <!-- 头部 -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn" title="显示分类">
+                        <span>☰</span>
+                    </button>
+                    <h1 class="logo">🧭 我的导航</h1>
+                    <div class="header-buttons">
+                    <button class="theme-btn" id="themeBtn" title="切换主题">
+                        <span class="mode-icon">🌙</span>
+                        <span class="mode-text">主题</span>
+                    </button>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索网站..." />
+                    <span class="search-icon">🔍</span>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <main class="content">
+                <!-- 搜索引擎区域 -->
+                <section class="search-engine-section">
+                    <div class="multi-search-box">
+                        <select class="engine-select" id="engineSelect">
+                            <option value="baidu" selected>🐾 百度</option>
+                            <option value="google">🔍 Google</option>
+                            <option value="bing">🅱️ 必应</option>
+                            <option value="zhihu">💭 知乎</option>
+                            <option value="bilibili">📺 Bilibili</option>
+                            <option value="github">💻 GitHub</option>
+                        </select>
+                        <div class="main-search-input">
+                            <input type="text" id="mainSearchInput" placeholder="百度一下，你就知道" />
+                            <button class="search-submit-btn" id="searchSubmitBtn">搜索</button>
+                        </div>
+                    </div>
+                </section>
+
+            <!-- 热点新闻区域 -->
+            <section class="hot-news-section">
+                <div class="section-header">
+                    <h2 class="section-title">🔥 今日热点</h2>
+                </div>
+                <div class="hot-news-grid" id="hotNewsContainer">
+                    <!-- 5个平台卡片将在这里动态生成 -->
+                </div>
+            </section>
+
+                <!-- 导航链接区域 -->
+                <section class="navigation-section">
+                    <div id="linksContainer"></div>
+                </section>
+            </main>
+        </div>
+
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+

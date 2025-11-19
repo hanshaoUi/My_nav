@@ -1,0 +1,90 @@
+{
+  "searchEngines": {
+    "baidu": {
+      "url": "https://www.baidu.com/s?wd=",
+      "placeholder": "百度一下，你就知道",
+      "icon": "🐾",
+      "enabled": true,
+      "name": "百度"
+    },
+    "google": {
+      "url": "https://www.google.com/search?q=",
+      "placeholder": "在 Google 搜索",
+      "icon": "🔍",
+      "enabled": true,
+      "name": "谷歌"
+    },
+    "bing": {
+      "url": "https://www.bing.com/search?q=",
+      "placeholder": "必应搜索",
+      "icon": "🅱️",
+      "enabled": true,
+      "name": "必应"
+    },
+    "zhihu": {
+      "url": "https://www.zhihu.com/search?q=",
+      "placeholder": "在知乎搜索",
+      "icon": "💭",
+      "enabled": true,
+      "name": "知乎"
+    },
+    "bilibili": {
+      "url": "https://search.bilibili.com/all?keyword=",
+      "placeholder": "在B站搜索",
+      "icon": "📺",
+      "enabled": true,
+      "name": "哔哩哔哩"
+    },
+    "github": {
+      "url": "https://github.com/search?q=",
+      "placeholder": "在 GitHub 搜索",
+      "icon": "💻",
+      "enabled": true,
+      "name": "GitHub"
+    }
+  },
+  "hotNews": {
+    "platforms": [
+      {
+        "key": "baidu",
+        "name": "百度热搜",
+        "icon": "🐾",
+        "color": "#667eea",
+        "enabled": true,
+        "apiUrl": "https://orz.ai/api/v1/dailynews/?platform=baidu"
+      },
+      {
+        "key": "weibo",
+        "name": "微博热搜",
+        "icon": "📱",
+        "color": "#ff6b6b",
+        "enabled": true,
+        "apiUrl": "https://orz.ai/api/v1/dailynews/?platform=weibo"
+      },
+      {
+        "key": "zhihu",
+        "name": "知乎热榜",
+        "icon": "💭",
+        "color": "#0084ff",
+        "enabled": true,
+        "apiUrl": "https://orz.ai/api/v1/dailynews/?platform=zhihu"
+      },
+      {
+        "key": "douyin",
+        "name": "抖音热点",
+        "icon": "🎵",
+        "color": "#000000",
+        "enabled": true,
+        "apiUrl": "https://orz.ai/api/v1/dailynews/?platform=douyin"
+      },
+      {
+        "key": "52pojie",
+        "name": "吾爱破解",
+        "icon": "💻",
+        "color": "#52c41a",
+        "enabled": true,
+        "apiUrl": "https://orz.ai/api/v1/dailynews/?platform=52pojie"
+      }
+    ]
+  }
+}

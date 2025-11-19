@@ -1,0 +1,37 @@
+services:
+  nav:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: my-nav-site:latest
+    container_name: nav-site
+    ports:
+      - "3000:3000"
+    volumes:
+      # 映射前端文件（代码热更新）
+      - ./public:/app/public
+
+      # 映射后端文件
+      - ./server/server.js:/app/server/server.js
+
+      # 映射数据目录（持久化）
+      - ./server/data:/app/server/data
+      - ./server/static-projects:/app/server/static-projects
+      - ./server/temp:/app/server/temp
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/check-auth"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - nav-network
+
+networks:
+  nav-network:
+    driver: bridge
